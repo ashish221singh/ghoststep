@@ -1,7 +1,7 @@
 import {checkpoint as paintCheckpoint,showCheckpoint} from './checkpoint.ts'
 import {board,step,solve,moves,patrol} from './logic.ts'
 import {setup,draw,pick,ready} from './scene.ts'
-const $=(id:string):any=>document.getElementById(id),page=$('page'),hud=$('hud'),music=$('music'),drums=$('drums'),manual=$('manual')
+const $=(id:string):any=>document.getElementById(id),page=$('page'),hud=$('hud'),music=$('music'),manual=$('manual')
 const titles=['The Spillway','Drowned Station','Hanging Forest','The Dead City','The God Machine']
 const brief=[
 'Cross to the green gate. Memorize red crosses. Red corner marks show the Heron’s NEXT step.',
@@ -21,7 +21,7 @@ const brief=[
 'Sever the last three links. Reach the gate. Leave no trail home.'
 ]
 const scenes=['Intake','High water','Floodgate','Platform nine','Last departure','Signal box','Canopy','Twin beacons','Skybridge','Street level','Glass towers','The lift','Outer ring','The aperture','Last transmission']
-let l=0,b,s,phase='menu',remaining=0,pulse=0,used=false,stats={turns:0,falls:0,hints:0},muted=false,ac,noise,gain,prev=0,checkpoint
+let l=0,b,s,phase='menu',remaining=0,pulse=0,used=false,stats={turns:0,falls:0,hints:0},muted=false,ac,gain,prev=0,checkpoint
 try{checkpoint=JSON.parse(localStorage.offgrid1)}catch{}
 const num=x=>String(x).padStart(2,'0'),chapter=()=>Math.floor(l/3),female=()=>l%2===1
 function enableAudio(){
@@ -33,14 +33,10 @@ function enableAudio(){
 }
 function audioStart(){
  enableAudio()
- if(!noise){
- let buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),a=buf.getChannelData(0)
- for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
- noise=ac.createBufferSource();noise.buffer=buf;noise.loop=true
- let filter=ac.createBiquadFilter();filter.frequency.value=1300
- let vol=ac.createGain();vol.gain.value=.022;noise.connect(filter).connect(vol).connect(gain);noise.start()
- }
- music.volume=.38;music.muted=muted;drums.muted=muted;drums.volume=0;drums.play().catch(()=>{});music.play().catch(()=>{})
+ music.muted=muted
+ if(muted)music.pause()
+ else music.play().catch(()=>{})
+
 }
 function fx(freq,end,dur=.23,v=.14){
  if(!ac)return
@@ -73,7 +69,7 @@ function bg(c){
  $('rain').hidden=c===4
 }
 function screen(html,actions){
- drums.volume=0;document.body.className='';$('world').hidden=true;hud.hidden=true;page.hidden=false
+ music.volume=.24;document.body.className='';$('world').hidden=true;hud.hidden=true;page.hidden=false
  page.innerHTML=html+'<div class=row></div>'
  let row=page.lastChild
  for(let [i,[name,fn]] of actions.entries()){
@@ -85,7 +81,7 @@ function home(){
  const saved=checkpoint&&checkpoint.l<15
  let actions=[[saved?'New run':'Start run',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
  if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
- screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=ghost1" alt="GHOSTSTEP"></h1><p>Memorize the path. Dodge the patrols.<br>Clear all 15 crossings without being seen.</p>',actions)
+ screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=ghost1" alt="GHOSTSTEP"></h1><p>The agents stole every thought but one.<br>Can you remember the way out?</p>',actions)
  showCheckpoint()
 }
 $('home').onclick=home
@@ -182,7 +178,7 @@ function frame(t){
  if(phase==='menu'&&!document.hidden)paintCheckpoint(t)
  let dt=Math.min(100,t-prev);prev=t
  if(!hud.hidden&&!manual.open&&!document.hidden){
- if(phase!=='play')drums.volume*=.9
+
  if(phase==='scan'){
  remaining-=dt;if(remaining<=0)begin()
  else $('status').innerHTML='Memorize &nbsp; '+(remaining/1000).toFixed(1)+' s<div style="transform:scaleX('+remaining/(7000+chapter()*850)+')"></div>'
@@ -191,12 +187,7 @@ function frame(t){
  let risk=b.agents.some(a=>patrol(a,s.t+1)===s.p)
  $('status').innerHTML='Crossing '+num(l+1)+' &nbsp; • &nbsp; Turn '+num(s.t)+(risk?' &nbsp; <span class=bad>Move now</span>':'')
  if(risk&&(beat-=dt)<0){fx(97,36,.23,.22);beat=790}
- let close=b.agents.some(a=>{
- let q=patrol(a,s.t+1)
- return Math.abs(q%b.n-s.p%b.n)+Math.abs(Math.floor(q/b.n)-Math.floor(s.p/b.n))<2
-})
-drums.volume+=((risk?.6:close?.32:.025)-drums.volume)*.09
-music.volume=risk?.16:.38
+ music.volume+=((risk?.095:.24)-music.volume)*.08
  }
  draw(b,s,phase==='scan'||phase==='fail'||pulse>0,t)
  }

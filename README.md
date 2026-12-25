@@ -12,7 +12,7 @@ Use Node 22.23 or newer. Run npm ci, then npm run build to typecheck and bundle 
 
 The included models were authored programmatically via the Blender Python API. To regenerate them in a clean environment, run uv run --python 3.11 --with bpy==4.5.3 --with 'numpy<2' assets.py and rebuild. This replaces the generated files under models/. Skeletons are animated in scene.ts. The remaining set uses modular Three.js geometry with precomputed vertex lighting and live shadows. fx.ts contains GPU weather and water. The environment paintings under concepts/ are backdrop art.
 
-The game uses two original audio layers with threat-dependent volume, Web Audio effects and short interface cues. The machine behaviour consists of deterministic patrols. Session length depends on retries and time spent planning.
+The game uses an original electronic loop that ducks under danger warnings, Web Audio effects and short interface cues. The machine behaviour consists of deterministic patrols. Session length depends on retries and time spent planning.
 
 ## Title screen
 
