@@ -19,3 +19,9 @@ packaging/android/
 packaging/mac/
 packaging/worker.js
 manifest.webmanifest
+
+# Local Analytics credentials
+client.json
+client_secret*.json
+report-session.json
+application_default_credentials.json
