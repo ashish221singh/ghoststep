@@ -36,8 +36,8 @@ function shareMessage(index:number){
    'Can you beat the final chapter in fewer tries?', 'Can you reclaim all five?']
  ]
  const [scene,unlock,challenge,invite]=stories[index]
- const result=score===1?'I cleared all three crossings on my first try!':`It took me ${score} tries to clear this chapter.`
- const prompt=score===1?'Can you do it on your first try too?':challenge
+ const result=score===3?'3 crossings, 3 tries. No retries!':`It took me ${score} tries to clear this chapter.`
+ const prompt=score===3?'Can you match my perfect run?':challenge
  return [scene,unlock,score?result+' '+prompt:invite,url].join('\n\n')
 }
 let name:string|null=null,chapter=0,total=0,afterName:()=>void,advance:(()=>void)|undefined

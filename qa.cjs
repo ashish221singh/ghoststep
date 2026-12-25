@@ -37,7 +37,7 @@ await click('#next')
 if(i%3===2){
  await page.waitForSelector('#downloadCard[href]')
  if(!(await page.getAttribute('#cardArt','aria-label')).includes('Test Runner'))throw Error('Name missing')
- if(!(await page.inputValue('#shareText')).includes(i===2?'3 tries':'on my first try'))throw Error('Score missing')
+ if(!(await page.inputValue('#shareText')).includes(i===2?'5 tries':'3 crossings, 3 tries'))throw Error('Score missing')
  await click('#forward')
 }
 }

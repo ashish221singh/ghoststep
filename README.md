@@ -55,4 +55,4 @@ Seven drones guard the entrance on the title screen. Each tracks and fires at a 
 
 Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. GHOSTSTEP is independent and does not call any AI services.
 
-Chapter sharing counts one try plus each failed crossing or manual restart. Moves and waits only advance the turn counter. The archive keeps the lowest try count per chapter. Older chapters without retry history share without a score.
+Chapter sharing counts three initial tries, one per crossing, plus each failed crossing or manual restart. Moves and waits only advance the turn counter. The archive keeps the lowest try count per chapter. Older chapters without retry history share without a score.
