@@ -22,7 +22,14 @@ await page.setViewportSize({width:1280,height:800})
 console.log(await page.evaluate(()=>[music.currentTime,music.error?.message]))
 }
 await click('#controls .primary')
-if(!i){await page.keyboard.press('e');await page.keyboard.press('h')}
+if(!i){
+ await page.keyboard.press('e');await page.keyboard.press('h')
+ await page.keyboard.press('ArrowRight')
+ await click('#retry');await click('#controls .primary')
+}
+if(i===1){
+ await page.keyboard.press('r');await click('#controls .primary')
+}
 for(let d of board(i).solution)await page.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','Space'][d])
 console.log(i,await page.textContent('#note'))
 if(i===14)await page.screenshot({path:'/tmp/off5.png'})
@@ -30,7 +37,7 @@ await click('#next')
 if(i%3===2){
  await page.waitForSelector('#downloadCard[href]')
  if(!(await page.getAttribute('#cardArt','aria-label')).includes('Test Runner'))throw Error('Name missing')
- if(!(await page.inputValue('#shareText')).includes('turns'))throw Error('Score missing')
+ if(!(await page.inputValue('#shareText')).includes(i===2?'3 tries':'on my first try'))throw Error('Score missing')
  await click('#forward')
 }
 }

@@ -15,29 +15,30 @@ const chapters=[
  ['The Dead City','Three seconds','The city showed me my next three steps.','I took a fourth it couldn’t predict.'],
  ['The God Machine','The way home','The agents kept a copy of every memory.','They forgot I could make new ones.']
 ]
-let turns:Record<number,number>={}
+let tries:Record<number,number>={}
 function shareMessage(index:number){
- const score=turns[index+1]
+ const score=tries[index+1]
  const stories=[
   ['The agents erased my memories, but I still remembered the way across The Spillway. 🧠',
    'I unlocked my first memory in GHOSTSTEP. Four more to reclaim.',
-   'Think you can escape in fewer turns?', 'Can you find the way across?'],
+   'Think you can cross in fewer tries?', 'Can you find the way across?'],
   ['A voice over the flooded tracks at Drowned Station told me which way to run. Halfway across, I recognized it. It was mine.',
    'I unlocked my second memory in GHOSTSTEP. Three to go.',
-   'Can you reach the other side faster?', 'Would you follow the voice?'],
+   'Can you reach the other side in fewer tries?', 'Would you follow the voice?'],
   ['I followed an orange thread through the Hanging Forest. At the skybridge, I found the other end in my pocket. 🌿',
    'I unlocked my third memory in GHOSTSTEP. I’d left myself a trail.',
-   'Can you find a shorter route?', 'Where would you leave a clue?'],
+   'Can you follow the trail in fewer tries?', 'Where would you leave a clue?'],
   ['Every window in The Dead City showed me three steps ahead. On the fourth, I went left. My reflection went right.',
    'I unlocked my fourth memory in GHOSTSTEP. One left.',
-   'Can you get here in fewer turns?', 'Can you outsmart the city?'],
+   'Can you get here in fewer tries?', 'Can you outsmart the city?'],
   ['The God Machine had a copy of every memory the agents stole. It had no record of the ones I made on the way back. 🔓',
    'I reclaimed my fifth memory and cleared all 15 crossings in GHOSTSTEP.',
-   'Can you beat my run?', 'Can you reclaim all five?']
+   'Can you beat the final chapter in fewer tries?', 'Can you reclaim all five?']
  ]
  const [scene,unlock,challenge,invite]=stories[index]
- const progress=score ? score+' turns later, '+unlock : unlock
- return [scene,progress,score?challenge:invite,url].join('\n\n')
+ const result=score===1?'I cleared all three crossings on my first try!':`It took me ${score} tries to clear this chapter.`
+ const prompt=score===1?'Can you do it on your first try too?':challenge
+ return [scene,unlock,score?result+' '+prompt:invite,url].join('\n\n')
 }
 let name:string|null=null,chapter=0,total=0,afterName:()=>void,advance:(()=>void)|undefined
 let file:File|undefined,revision=0
@@ -109,7 +110,7 @@ function paint(){
  },'image/png')
 }
 export function showCards(count:number,scores:Record<number,number>,next?:()=>void){
- turns=scores
+ tries=scores
  total=count;chapter=count-1;advance=next
  gallery.showModal()
  gallery.scrollTop=0

@@ -94,16 +94,25 @@ function screen(html,actions){
  let el=document.createElement('button');el.textContent=name;if(!i)el.className='primary';el.onclick=()=>{if(phase!=='menu')audioStart();fn()};row.append(el)
  }
 }
-// Existing saves contain cumulative stats but no per-crossing times.
-const records={cleared:0,best:0,milestones:{} as Record<number,number>}
+// Older checkpoints have no retry history. Leave those chapters unscored.
+let tries:number|null=1
+function addTry(){
+ if(tries===null)return
+ tries++
+ if(checkpoint?.l===l){
+  checkpoint.nextTries=tries
+  try{localStorage.offgrid1=JSON.stringify(checkpoint)}catch{}
+ }
+}
+const records={cleared:0,best:0,bestTries:{} as Record<number,number>}
 try{Object.assign(records,JSON.parse(localStorage.getItem('ghoststepRecords')||'{}'))}catch{}
 function recordProgress(){
  if(!checkpoint)return
  records.cleared=Math.max(records.cleared,checkpoint.l)
- // Cumulative turns through each chapter, including failed attempts.
+
  if(checkpoint.l%3===0&&checkpoint.stats.turns>0){
   const stage=checkpoint.l/3
-  records.milestones[stage]=Math.min(records.milestones[stage]||Infinity,checkpoint.stats.turns)
+  if(checkpoint.finishedTries)records.bestTries[stage]=Math.min(records.bestTries[stage]||Infinity,checkpoint.finishedTries)
   if(stage===5)records.best=Math.min(records.best||Infinity,checkpoint.stats.turns)
  }
  localStorage.setItem('ghoststepRecords',JSON.stringify(records))
@@ -112,7 +121,7 @@ try{recordProgress()}catch{}
 const resetRun=$('resetRun') as HTMLDialogElement
 function freshRun(){
  audioStart()
- checkpoint=undefined;l=0;stats={turns:0,falls:0,hints:0};intro()
+ checkpoint=undefined;l=0;tries=1;stats={turns:0,falls:0,hints:0};intro()
 }
 function askReset(){
  $('saveName').textContent='Crossing '+num(checkpoint.l+1)+' · '+scenes[checkpoint.l]
@@ -136,13 +145,13 @@ function home(){
  phase='menu'
  const saved=checkpoint&&checkpoint.l<15
  let actions=[[saved?'New run':'Start run',saved?()=>identify(askReset):()=>identify(freshRun)]]
- if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>identify(()=>{audioStart();l=checkpoint.l;stats={...checkpoint.stats};intro()})])
+ if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>identify(()=>{audioStart();l=checkpoint.l;tries=checkpoint.nextTries??(l%3===0?1:null);stats={...checkpoint.stats};intro()})])
  screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=ghost1" alt="GHOSTSTEP"></h1><p>The agents stole every thought but one.<br>Can you remember the way out?</p>',actions)
  const count=Math.floor(records.cleared/3)
  if(count){
   const archive=document.createElement('button')
   archive.id='archive';archive.textContent='Memory cards · '+count+' / 5'
-  archive.onclick=()=>showCards(count,{...records.milestones,5:records.best})
+  archive.onclick=()=>showCards(count,records.bestTries)
   page.append(archive)
  }
  showCheckpoint()
@@ -232,7 +241,11 @@ function ui(){
 }
 function begin(){phase='play';remaining=0;ui();fx(570,110)}
 function action(d){
- if(d===7){start();return}
+ if(d===7){
+  if(phase==='play'||phase==='scan')addTry()
+  else if(phase!=='fail')return
+  start();return
+ }
  if(phase!=='play')return
  if(d===5){
  if(!used){pulse=3000;used=true;ui();note('Pulse active · Live panels revealed');fx(130,900,.6)}
@@ -245,7 +258,7 @@ function action(d){
  if(!v){note('Edge of the crossing');return}
  stats.turns++
  if(v.error){
- finish(b,s,v.p);phase='fail';stats.falls++;fx(220,26,.75,.33)
+ finish(b,s,v.p);phase='fail';addTry();stats.falls++;fx(220,26,.75,.33)
  $('status').innerHTML='<span class=bad>Signal lost</span>'
  note(v.error+' · Study the revealed panels, then retry.')
  $('controls').innerHTML='<button class=primary id=retry>Retry crossing ↵</button>'
@@ -257,17 +270,17 @@ function action(d){
  if(got)fx(320,930,.45);else fx(d===4?210:115,42,.13)
  if(s.win){
  finish(b,s,s.p);phase='won';fx(190,990,.85)
- checkpoint={l:l+1,stats:{...stats}}
+ checkpoint={l:l+1,stats:{...stats},nextTries:l%3===2?1:tries,finishedTries:l%3===2?tries:null}
  try{localStorage.offgrid1=JSON.stringify(checkpoint);recordProgress()}catch{}
  $('status').textContent='Signal secured'
  note('Crossing complete · '+s.t+' turns · Shortest route '+b.solution.length)
  $('controls').innerHTML='<button class=primary id=next>'+(l===14?'Enter the core':l%3===2?'Next chapter':'Next crossing')+' →</button>'
- const advance=()=>{l++;if(l===15)ending();else intro()}
+ const advance=()=>{l++;tries=checkpoint.nextTries;if(l===15)ending();else intro()}
  if(l%3===2){
   const button=$('next')
   button.textContent='View memory →'
   let viewed=false
-  button.onclick=()=>{viewed=true;showCards(chapter()+1,{[chapter()+1]:stats.turns},advance)}
+  button.onclick=()=>{viewed=true;showCards(chapter()+1,{[chapter()+1]:tries},advance)}
   setTimeout(()=>{
    if(!viewed&&phase==='won'&&button.isConnected&&!document.querySelector('dialog[open]'))button.click()
   },1500)
