@@ -18,21 +18,26 @@ const chapters=[
 let turns:Record<number,number>={}
 function shareMessage(index:number){
  const score=turns[index+1]
- const posts=[
-  'I had 7 seconds to memorize the traps. 🧠\nI made it across The Spillway and unlocked my first memory in GHOSTSTEP!',
-  'Turns out standing still can save your life. 😅\nI escaped Drowned Station and unlocked my second memory in GHOSTSTEP.',
-  'I crossed the skybridge with drones on my heels. That’s 3 of 5 memories unlocked in GHOSTSTEP! 🌿',
-  'I’m one memory away from beating GHOSTSTEP. Just cleared The Dead City and unlocked my fourth. 🔓',
-  'The agents took my memories. I just stole all five back. 🔓\nI beat all 15 crossings in GHOSTSTEP!'
+ const stories=[
+  ['The agents erased my memories, but I still remembered the way across The Spillway. 🧠',
+   'I unlocked my first memory in GHOSTSTEP. Four more to reclaim.',
+   'Think you can escape in fewer turns?', 'Can you find the way across?'],
+  ['A voice over the flooded tracks at Drowned Station told me which way to run. Halfway across, I recognized it. It was mine.',
+   'I unlocked my second memory in GHOSTSTEP. Three to go.',
+   'Can you reach the other side faster?', 'Would you follow the voice?'],
+  ['I followed an orange thread through the Hanging Forest. At the skybridge, I found the other end in my pocket. 🌿',
+   'I unlocked my third memory in GHOSTSTEP. I’d left myself a trail.',
+   'Can you find a shorter route?', 'Where would you leave a clue?'],
+  ['Every window in The Dead City showed me three steps ahead. On the fourth, I went left. My reflection went right.',
+   'I unlocked my fourth memory in GHOSTSTEP. One left.',
+   'Can you get here in fewer turns?', 'Can you outsmart the city?'],
+  ['The God Machine had a copy of every memory the agents stole. It had no record of the ones I made on the way back. 🔓',
+   'I reclaimed my fifth memory and cleared all 15 crossings in GHOSTSTEP.',
+   'Can you beat my run?', 'Can you reclaim all five?']
  ]
- const challenges=[
-  score?'I did it in '+score+' turns. Can you beat that?':'Can you get across without getting caught?',
-  score?'Six crossings in '+score+' turns. Can you get there faster?':'Can you make it through the station?',
-  score?'Nine crossings took me '+score+' turns. How many do you need?':'How far can you get without a hint?',
-  score?'12 crossings, '+score+' turns. Race you to the finish?':'Can you finish before I do?',
-  score?'My score is '+score+' turns. Who can do it in fewer?':'Can you unlock all five?'
- ]
- return posts[index]+'\n\n'+challenges[index]+'\n'+url
+ const [scene,unlock,challenge,invite]=stories[index]
+ const progress=score ? score+' turns later, '+unlock : unlock
+ return [scene,progress,score?challenge:invite,url].join('\n\n')
 }
 let name:string|null=null,chapter=0,total=0,afterName:()=>void,advance:(()=>void)|undefined
 let file:File|undefined,revision=0
