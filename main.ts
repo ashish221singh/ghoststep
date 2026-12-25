@@ -1,3 +1,4 @@
+import {checkpoint as paintCheckpoint,showCheckpoint} from './checkpoint.ts'
 import {board,step,solve,moves,patrol} from './logic.ts'
 import {setup,draw,pick,ready} from './scene.ts'
 const $=(id:string):any=>document.getElementById(id),page=$('page'),hud=$('hud'),music=$('music'),drums=$('drums'),manual=$('manual')
@@ -67,10 +68,10 @@ function screen(html,actions){
 }
 function home(){
  phase='menu';bg(0)
- let actions=[['Begin journey  →',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
+ let actions=[['Begin journey',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
  if(checkpoint&&checkpoint.l<15)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
- screen('<small>Western Ghats &nbsp; / &nbsp; India &nbsp; + &nbsp; 2074</small><h1>Offgrid</h1><p>Two siblings. Five crossings into machine territory.<br>Remember the path before the signal dies.</p>',actions)
-
+ screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg" alt="OFFGRID"></h1><p>Two siblings. Five crossings. One way out.<br>Remember the path before the signal dies.</p>',actions)
+ showCheckpoint()
 }
 $('home').onclick=home
 function intro(){
@@ -163,6 +164,7 @@ $('world').onclick=e=>{
 }
 let beat=0
 function frame(t){
+ if(phase==='menu'&&!document.hidden)paintCheckpoint(t)
  let dt=Math.min(100,t-prev);prev=t
  if(!hud.hidden&&!manual.open&&!document.hidden){
  if(phase!=='play')drums.volume*=.9
