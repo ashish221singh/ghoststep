@@ -12,6 +12,10 @@ const {chromium}=require('playwright')
  await page.locator('#console').screenshot({path:'/tmp/scan'+width+'.png'})
  }
  await page.click('#controls button')
+ for(const [width,height] of [[320,568],[390,844],[1280,800],[844,390],[568,320]]){
+ await page.setViewportSize({width,height})
+ await page.locator('#console').screenshot({path:'/tmp/dock'+width+'.png'})
+ }
  for(const key of ['ArrowUp','ArrowUp','Space'])await page.keyboard.press(key)
  await page.waitForSelector('#console.danger',{timeout:1500})
  await page.keyboard.press('Space')

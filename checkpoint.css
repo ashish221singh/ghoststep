@@ -372,3 +372,48 @@ kbd{display:inline-block;padding:3px 6px;background:white;border:1px solid #bdd0
  background:radial-gradient(#63979645 1px,transparent 1.2px) 0 0/10px 10px;
  mask:linear-gradient(90deg,black,transparent 18% 82%,black)
 }
+
+/* Floating movement controls */
+.play #console:has(#controls button:nth-child(2)){
+ width:min(96%,720px);margin:auto;bottom:8px;height:98px;
+ background:linear-gradient(115deg,#173f50,#0b2636 75%);
+ border:1px solid #406575;border-radius:14px;
+ box-shadow:0 4px 0 #071e29,0 8px 22px #0b273633,inset 0 1px #ffffff24;
+}
+.play #console:has(#controls button:nth-child(2)) #note{
+ color:#f2fffb;font:14px/1.25 Body;display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.play #console:has(#controls button:nth-child(2)) #note:before{
+ content:"";width:8px;height:8px;transform:rotate(45deg);background:#6df3d4;box-shadow:0 0 10px #4dfbd591
+}
+.play #console.danger:has(#controls button:nth-child(2)) #note{background:none;color:#ffbe91}
+.play #console.danger #note:before{background:#ff682c!important}
+.play #controls button:not(.primary){display:flex;justify-content:center;align-items:center;gap:7px;border-radius:7px;padding-inline:15px;background:#eaf6f3;box-shadow:0 3px #8baaae}
+.play #controls button:not(.primary):nth-child(-n+4){background:#234c60;border-color:#53768a;box-shadow:0 3px #061d29}
+.play #controls svg{width:17px;height:17px;pointer-events:none}
+.play #controls button:nth-child(-n+4) svg{width:21px;height:21px}
+.play #controls button:nth-child(6):enabled{background:#82f1d8;border-color:#8dffeb;box-shadow:0 3px #32a597}
+.play #controls button:nth-child(7) svg{color:#996005}
+.play #controls button:nth-child(8) svg{color:#ba420c}
+.play #controls button:not(.primary):enabled:is(:hover,:focus-visible){background:#ff834f;color:#102e3d;box-shadow:0 3px #c44513}
+.play #controls button:not(.primary):enabled:active{transform:translateY(3px);box-shadow:none}
+@media(max-width:720px){
+ .play #controls button:not(.primary){padding-inline:4px;gap:4px;font-size:13px}
+}
+@media(max-width:660px) and (min-height:521px){
+ .play #console:has(#controls button:nth-child(2)){height:calc(var(--dock) - var(--foot) - 8px);bottom:calc(7px + var(--foot));max-width:425px}
+ .play #console:has(#controls button:nth-child(2)) #note{font-size:12px;padding:0 9px;height:44px;min-height:44px}
+ .play #controls:has(button:nth-child(2)){width:94%}
+ .play #controls button:not(.primary):nth-child(-n+4){padding:0;min-width:0}
+ .play #controls button:nth-child(5) svg{display:none}
+}
+@media(max-height:520px){
+ .play #console:has(#controls button:nth-child(2)){height:77px;bottom:calc(4px + env(safe-area-inset-bottom))}
+ .play #console:has(#controls button:nth-child(2)) #note{font-size:12px;min-height:24px;padding:0}
+ .play #controls button:not(.primary):nth-child(n){padding:0 5px;min-width:0;min-height:44px;flex:1;max-width:94px}
+ .play #controls:has(button:nth-child(2)){padding-inline:8px}
+}
+@media(max-width:600px) and (max-height:520px),(max-width:365px){
+ .play #controls button:nth-child(n+5) svg{display:none}
+ .play #controls button:not(.primary){font-size:11px}
+}

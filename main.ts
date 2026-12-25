@@ -154,7 +154,7 @@ function home(){
  const count=Math.floor(records.cleared/3)
  if(count){
   const archive=document.createElement('button')
-  archive.id='archive';archive.textContent='Memory cards · '+count+' / 5'
+  archive.id='archive';archive.textContent='Share your memory level · '+count+' / 5'
   archive.onclick=()=>showCards(count,records.bestCrossingTries)
   page.append(archive)
  }
@@ -240,6 +240,8 @@ function ui(){
  let el=document.createElement('button');el.textContent=label;el.disabled=i===5&&used
  if(scan)el.className='primary'
  else {
+ const symbols=['M20 12H4m7-7-7 7 7 7','M12 20V4m-7 7 7-7 7 7','M12 4v16m-7-7 7 7 7-7','M4 12h16m-7-7 7 7-7 7','M8 5v14M16 5v14','M2 12h5l3-8 4 16 3-8h5','M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4','M4 10a8 8 0 1 1 1 7M4 4v6h6']
+ el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="${symbols[i]}"/></svg>`+(i>=4?labels[i]:'')
  const key=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight','Space','E','H','R'][i]
  const label=['Move left','Move up','Move down','Move right','Wait one turn','Pulse • Reveal hidden panels','Hint • Show a safe move','Retry crossing'][i]
  el.setAttribute('aria-label',label);el.setAttribute('aria-keyshortcuts',key);el.title=label+' ('+key+')'
@@ -247,7 +249,7 @@ function ui(){
  el.onclick=()=>scan?begin():action([3,0,2,1,4,5,6,7][i])
  $('controls').append(el)
  })
- note('Tap a nearby tile or wait. '+(b.keys.length?'Collect all gold relays.':'Reach the green gate.'))
+ note(b.keys.length?'Collect all gold relays to unlock the gate.':'Reach the green gate.')
  if(scan)$('note').innerHTML=`<strong class="scanTitle"><i aria-hidden="true"></i>Plan your route</strong><span class="tips"><span><i class="trap"></i>Remember traps</span><span><i class="target"></i>Avoid targets</span></span>`
 }
 function begin(){phase='play';remaining=0;ui();fx(570,110)}
