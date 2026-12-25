@@ -277,7 +277,9 @@ function action(d){
  checkpoint={l:l+1,stats:{...stats},crossingTries:l%3===2?3:tries,totalCrossingTries:l%3===2?tries:null}
  try{localStorage.offgrid1=JSON.stringify(checkpoint);recordProgress()}catch{}
  $('status').textContent='Signal secured'
- note('Crossing complete · '+s.t+' turns · Shortest route '+b.solution.length)
+ updateLinks()
+ $('note').innerHTML=`<strong class="cleared"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#08765f" d="M4 0h16v4h4v16h-4v4H4v-4H0V4h4z"/><path fill="#adffdc" d="M4 11h3v3h3v-3h3V8h3V5h3v6h-3v3h-3v3h-3v3H7v-3H4z"/></svg>Crossing complete</strong>
+ <span class="routeStats"><span>Your turns <b>${s.t}</b></span><span>Shortest route <b>${b.solution.length}</b></span></span>`
  $('controls').innerHTML='<button class=primary id=next>'+(l===14?'Enter the core':l%3===2?'Next chapter':'Next crossing')+' →</button>'
  const advance=()=>{l++;tries=checkpoint.crossingTries;if(l===15)ending();else intro()}
  if(l%3===2){
