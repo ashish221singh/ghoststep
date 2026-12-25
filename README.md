@@ -1,6 +1,6 @@
-# OFFGRID
+# GHOSTSTEP
 
-[Play OFFGRID in your browser](https://ashish221singh.github.io/offgrid/)
+[Play GHOSTSTEP in your browser](https://ashish221singh.github.io/offgrid/)
 
 After building, open index.html directly in a WebGL 2 browser with the adjacent files in place. The offline bundle includes both character rigs, the portal, Three.js and the game logic.
 
@@ -12,10 +12,10 @@ Use Node 22.23 or newer. Run npm ci, then npm run build to typecheck and bundle 
 
 The included models were authored programmatically via the Blender Python API. To regenerate them in a clean environment, run uv run --python 3.11 --with bpy==4.5.3 --with 'numpy<2' assets.py and rebuild. This replaces the generated files under models/. Skeletons are animated in scene.ts. The remaining set uses modular Three.js geometry with precomputed vertex lighting and live shadows. fx.ts contains GPU weather and water. The environment paintings under concepts/ are backdrop art.
 
-The game uses two original audio layers with threat-dependent volume, Web Audio effects and captions for the plot. The siblings alternate by encounter. The machine behaviour consists of deterministic patrols. Session length depends on retries and time spent planning.
+The game uses two original audio layers with threat-dependent volume, Web Audio effects and short interface cues. The machine behaviour consists of deterministic patrols. Session length depends on retries and time spent planning.
 
 ## Title screen
 
 Seven drones guard the entrance on the title screen. Each tracks and fires at a runner in its own lane. Reduced motion freezes the scene. The gate and animated pixel city are drawn on canvas in skyline.ts.
 
-Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. OFFGRID is independent and does not call any AI services.
+Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. GHOSTSTEP is independent and does not call any AI services.

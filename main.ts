@@ -3,13 +3,6 @@ import {board,step,solve,moves,patrol} from './logic.ts'
 import {setup,draw,pick,ready} from './scene.ts'
 const $=(id:string):any=>document.getElementById(id),page=$('page'),hud=$('hud'),music=$('music'),drums=$('drums'),manual=$('manual')
 const titles=['The Spillway','Drowned Station','Hanging Forest','The Dead City','The God Machine']
-const story=[
-['Arjun','Thirty years since the machines took the valley. That dish on the ridge still broadcasts our mother’s distress call. Meera says she can trace it.'],
-['Meera','The last train left in 2044. Every night since, the station has announced the names of passengers who never got out. Tonight it called mine.'],
-['Arjun','The forest grew through the old listening posts. We found Mum’s climbing rope tied around a tree. The knot was fresh.'],
-['Meera','“Welcome back, Administrator.” The whole city lit up when I spoke. I finally told my brother who taught NEXUS to track people.'],
-['Nexus','Your mother took the survivors off the network. I borrowed her voice to bring you back, Meera. Only you can reconnect them.']
-]
 const brief=[
 'Cross to the green gate. Memorize red crosses. Red corner marks show the Heron’s NEXT step.',
 'The Heron doubles back at the edge. Wait a beat to let it pass.',
@@ -22,25 +15,32 @@ const brief=[
 'Moving onto a vacated panel is safe unless you swap places with the patrol.',
 'Jackal patrols the lower lane. Find a gap before heading north.',
 'Cross the Owl’s lane twice. Its red brackets predict the next landing.',
-'The signal is coming from above us. Get both relays to open the lift.',
+'The signal is coming from above the lift. Get both relays to open the lift.',
 'The Warden sweeps the third column. Look for gaps between the patrols.',
 'Three relays power the core. Plan your first few moves, then use Pulse.',
-'Sever the last three links. Reach the gate together. Leave no trail home.'
+'Sever the last three links. Reach the gate. Leave no trail home.'
 ]
 const scenes=['Intake','High water','Floodgate','Platform nine','Last departure','Signal box','Canopy','Twin beacons','Skybridge','Street level','Glass towers','The lift','Outer ring','The aperture','Last transmission']
 let l=0,b,s,phase='menu',remaining=0,pulse=0,used=false,stats={turns:0,falls:0,hints:0},muted=false,ac,noise,gain,prev=0,checkpoint
 try{checkpoint=JSON.parse(localStorage.offgrid1)}catch{}
 const num=x=>String(x).padStart(2,'0'),chapter=()=>Math.floor(l/3),female=()=>l%2===1
-function audioStart(){
+function enableAudio(){
  if(!ac){
  ac=new AudioContext();gain=ac.createGain();gain.connect(ac.destination)
+ }
+ if(ac.state!=="running")ac.resume().catch(()=>{})
+ gain.gain.value=muted?0:1
+}
+function audioStart(){
+ enableAudio()
+ if(!noise){
  let buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),a=buf.getChannelData(0)
  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
  noise=ac.createBufferSource();noise.buffer=buf;noise.loop=true
  let filter=ac.createBiquadFilter();filter.frequency.value=1300
  let vol=ac.createGain();vol.gain.value=.022;noise.connect(filter).connect(vol).connect(gain);noise.start()
  }
- ac.resume();gain.gain.value=muted?0:1;music.volume=.38;music.muted=muted;drums.muted=muted;drums.volume=0;drums.play().catch(()=>{});music.play().catch(()=>{})
+ music.volume=.38;music.muted=muted;drums.muted=muted;drums.volume=0;drums.play().catch(()=>{});music.play().catch(()=>{})
 }
 function fx(freq,end,dur=.23,v=.14){
  if(!ac)return
@@ -49,6 +49,20 @@ function fx(freq,end,dur=.23,v=.14){
  env.gain.setValueAtTime(v,t);env.gain.exponentialRampToValueAtTime(.0001,t+dur)
  osc.connect(env).connect(gain);osc.start();osc.stop(t+dur)
 }
+function buttonCue(e){
+ const button=e.target.closest?.('button:enabled')
+ if(!button||muted||!window.AudioContext)return
+ const pressed=e.type==='click'
+ if(e.type==='pointerover'&&(e.pointerType==='touch'||button.contains(e.relatedTarget)))return
+ if(e.type==='focusin'&&!button.matches(':focus-visible'))return
+ // Avoid replaying queued hover cues when the browser unlocks audio.
+ if(!pressed&&ac?.state==='suspended'&&!navigator.userActivation?.hasBeenActive)return
+ enableAudio()
+ if(!pressed&&ac.state!=='running')return
+ if(pressed)fx(440,880,.11,.07)
+ else fx(button.classList.contains('primary')?760:580,1040,.065,.045)
+}
+for(const event of ['pointerover','focusin','click'])document.addEventListener(event,buttonCue,true)
 $('sound').onclick=()=>{muted=!muted;audioStart();$('sound').textContent=muted?'♫ OFF':'♫ ON'}
 $('help').onclick=()=>manual.showModal()
 $('close').onclick=()=>manual.close()
@@ -68,15 +82,16 @@ function screen(html,actions){
 }
 function home(){
  phase='menu';bg(0)
- let actions=[['Begin journey',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
- if(checkpoint&&checkpoint.l<15)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
- screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=city1" alt="OFFGRID"></h1><p>Two siblings. Five crossings. One way out.<br>Remember the path before the signal dies.</p>',actions)
+ const saved=checkpoint&&checkpoint.l<15
+ let actions=[[saved?'New run':'Start run',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
+ if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
+ screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=ghost1" alt="GHOSTSTEP"></h1><p>Memorize the path. Dodge the patrols.<br>Clear all 15 crossings without being seen.</p>',actions)
  showCheckpoint()
 }
 $('home').onclick=home
 function intro(){
  phase='intro';let c=chapter();bg(c)
- screen('<small>Chapter '+num(c+1)+' / 05 &nbsp; • &nbsp; '+scenes[l]+'</small><h2>'+titles[c]+'</h2><div class=route>'+titles.map((_,i)=>'<span class="'+(i<=c?'on':'')+'"></span>').join('')+'</div><small>'+story[c][0]+'</small><p>“'+story[c][1]+'”</p><p>'+brief[l]+'</p>',[['Scan crossing  →',start]])
+ screen('<small>Chapter '+num(c+1)+' / 05 &nbsp; • &nbsp; '+scenes[l]+'</small><h2>'+titles[c]+'</h2><div class=route>'+titles.map((_,i)=>'<span class="'+(i<=c?'on':'')+'"></span>').join('')+'</div><p>'+brief[l]+'</p>',[['Scan crossing  →',start]])
 }
 function start(){
  b=board(l);s=b.s;phase='scan';pulse=0;used=false;remaining=7000+chapter()*850
@@ -141,8 +156,8 @@ function action(d){
  }}
 function ending(choice=0){
  phase='end'
- if(!choice)screen('<small>NEXUS / Final transmission</small><h2>One last signal</h2><p>In the silence, Arjun hears three short clicks. Their mother’s climbing code. She’s alive. Opening the channel will reveal her location to NEXUS.</p>',[['Cut the link',()=>ending(1)],['Answer her',()=>ending(2)]])
- else screen('<small>Journey complete / 15 crossings</small><h2>'+(choice===1?'Offgrid':'Home signal')+'</h2><p>'+(choice===1?'Meera pulls the cable. Arjun flashes three short bursts into the valley with his torch. A hundred lights answer.':'“Look up,” their mother whispers. The dish turns toward the rising sun. A thousand false coordinates flood the network. Somewhere below, a rescue flare goes up.')+'</p><small>'+stats.turns+' actions · '+stats.falls+' detections · '+stats.hints+' hints</small>',[['Main menu',home],['Other ending',()=>ending()]])
+ if(!choice)screen('<small>NEXUS / Final transmission</small><h2>One last signal</h2><p>The gate opens. You can cut the link and vanish, or broadcast the safe route to everyone still inside. NEXUS is listening.</p>',[['Cut the link',()=>ending(1)],['Send the route',()=>ending(2)]])
+ else screen('<small>Journey complete / 15 crossings</small><h2>'+(choice===1?'Gone without a trace':'Signal sent')+'</h2><p>'+(choice===1?'You pull the cable. The patrols sweep the empty bridge as you slip into the valley.':'Your route flashes across the city. The drones turn toward the transmitter. Behind them, hundreds of runners cross the bridge.')+'</p><small>'+stats.turns+' actions · '+stats.falls+' detections · '+stats.hints+' hints</small>',[['Main menu',home],['Other ending',()=>ending()]])
 }
 window.addEventListener('keydown',e=>{
  if(manual.open||e.metaKey||e.altKey||e.ctrlKey)return
@@ -174,7 +189,7 @@ function frame(t){
  }else if(phase==='play'){
  if(pulse>0&&(pulse-=dt)<=0)note('Pulse ended · Move from memory')
  let risk=b.agents.some(a=>patrol(a,s.t+1)===s.p)
- $('status').innerHTML=(female()?'Meera':'Arjun')+' &nbsp; • &nbsp; Turn '+num(s.t)+(risk?' &nbsp; <span class=bad>Move now</span>':'')
+ $('status').innerHTML='Crossing '+num(l+1)+' &nbsp; • &nbsp; Turn '+num(s.t)+(risk?' &nbsp; <span class=bad>Move now</span>':'')
  if(risk&&(beat-=dt)<0){fx(97,36,.23,.22);beat=790}
  let close=b.agents.some(a=>{
  let q=patrol(a,s.t+1)

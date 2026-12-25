@@ -49,3 +49,19 @@
  .landing #page p{font-size:12px;line-height:1.45;margin-bottom:2.5vh}
  .landing .row button{min-height:40px;font-size:15px}
 }
+.landing h1 img{transform:scaleY(1.25)}
+.landing h1{margin:4vh 0 3.5vh -.4vw}
+.landing #page p{line-height:1.55}
+.landing .row button{border-radius:0;letter-spacing:.1em}
+.landing .row button:not(.primary):before{content:"";width:14px;height:14px;background:currentColor;clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%)}
+.landing .row button:is(:hover,:focus-visible),.landing header>div button:is(:hover,:focus-visible){background:#102e3d;color:#fffbee}
+.landing .row .primary:after{transition:transform .18s}
+.landing .row .primary:is(:hover,:focus-visible):after{transform:translateX(5px);background:#ff692f}
+.landing .row button:active{transform:translateY(1px)}
+@media(max-width:365px){.landing #home{font-size:13px;letter-spacing:.09em}.landing header>div button{padding:0 6px}}
+@media(max-aspect-ratio:1/1),(max-height:600px){.landing h1{margin:2.4vh 0 2.2vh}}
+@media(prefers-reduced-motion:reduce){.landing .row button,.landing .row .primary:after{transition:none}}
+@media(max-width:390px){
+ .landing .row button{white-space:nowrap;letter-spacing:.055em;gap:8px}
+ .landing .row .primary:after{width:16px}
+}
