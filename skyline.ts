@@ -151,48 +151,77 @@ function build(width:number,height:number,anchorX:number,anchorY:number){
   }
  }
 }
-function sentinel(t:number){
- const lift=Math.round(Math.sin(t*1.9)*3)
- pen.save();pen.translate(0,lift)
- // Sweep the deck and light the sensor.
- const target=24*Math.sin(t*1.21)
- for(let y=36;y<=114;y++){
-  const k=(y-36)/78
-  rect(target*k-17*k,y,1+34*k,1,'#ff481b36')
+// Each patrol covers one lane. The runner and the targeting beam share a clock.
+function runner(x:number,y:number,t:number,lane:number){
+ const stride=Math.sin(t*14)
+ const coat=['#ff793a','#ffcd50','#44e3cf'][lane%3]
+ pen.save()
+ pen.translate(x,y)
+ const s=(y-48)/82
+ pen.scale(s,s)
+ rect(-7,-1,15,2,'#08223677')
+ pen.translate(0,-Math.round(Math.abs(stride)*2))
+ for(const d of [-1,1]){
+  const swing=Math.round(d*stride*3)
+  line(d*2,-10,d*2+swing,-6,ink,3)
+  line(d*2+swing,-6,d*3,-3-swing,ink,3)
+  rect(d*3,-2-swing,3,1,white)
+  line(d*4,-16,d*5,-12-swing,ink,3)
+  rect(d*5,-13-swing,2,3,coat)
  }
- rect(target-17,114,34,1,'#ff8752')
+ rect(-4,-18,10,10,ink);rect(-3,-18,8,8,coat)
+ rect(-2,-16,6,7,'#203441');rect(-1,-15,4,2,'#64888c')
+ rect(-2,-24,6,6,ink);rect(-3,-23,8,4,ink)
+ rect(-2,-24,5,1,'#94684b');rect(-2,-19,6,1,'#f5ab76')
+ rect(-4,-18,9,1,white)
+ pen.restore()
+}
+function patrol(t:number,lane:number,marks:HTMLCanvasElement[]){
+ const d=lane-3
+ const phase=(t+lane*12/7)%6,hit=phase-5
+ const y=Math.round(132+Math.abs(d)*9+Math.max(0,-hit)*11)
+ const x=Math.round(d*(y-58)*.217+2*Math.sin(Math.min(phase,5)*2+lane))
+ const u=Math.round(d*29+3*Math.sin(t*1.4+lane*2))
+ const v=Math.round((lane%2?-9:43)+4*Math.sin(t*2+lane))
+ const locked=hit>-.85&&hit<.18
+ if(hit<0)runner(x,y,phase,lane)
+ if(hit<=-.85)line(u,v+17,x,y-16,'#ff642dbb')
+ if(locked){
+  line(u,v+17,x,y-16,hit<0?'#ff794377':'#ff3b12',hit<0?1:4)
+  if(hit>=0)line(u+1,v+17,x+1,y-16,white,2)
+  for(const a of [-1,1])for(const b of [-1,1]){
+   rect(x+a*13-2,y-15+b*18,6,2,fire)
+   rect(x+a*15,y-15+b*16,2,6,fire)
+  }
+ }
+ if(hit>=0&&hit<.85){
+  pen.globalAlpha=1-hit/.85
+  for(let i=0;i<38;i++){
+   const r=hit*(12+i*1.5)
+   rect(x+Math.sin(i*7)*r,y-16+Math.cos(i*7)*r+hit*hit*25,2+i%3,3,[fire,white,'#ffb730',ink][i%4])
+  }
+  pen.globalAlpha=1
+ }
+ pen.save();pen.translate(u,v)
  for(const side of [-1,1]){
   pen.save();pen.scale(side,1)
-  const flap=Math.round(Math.sin(t*1.9+.6)*2)
-  for(let i=0;i<86;i++){
-   const y=Math.floor(5-i*.31+flap*i/86)
-   const h=Math.ceil((86-i)*.34)
-   rect(15+i,y-6,1,h+1,ink)
-   rect(15+i,y-6,1,2,'#9ab8bc')
-   if(i<65)rect(15+i,y-3,1,Math.ceil((65-i)*.13),steel)
-   if(i>23&&i<75)rect(15+i,y+h-9,1,2,fire)
-  }
-  rect(38,-12,17,27,ink);rect(41,-15,11,3,steel)
-  rect(40,-10,13,3,'#698795');rect(42,6,9,3,mint)
-  for(let j=0;j<4;j++)rect(42+j*2,14,1,3+Math.sin(t*9+j)*3,'#a3fff6')
-  line(27,14,12,31,ink,5);line(26,13,16,25,fire,2)
+  line(12,-3,23,-12,ink,5);line(15,-4,25,-13,white,2)
+  rect(18,-7,6,15,ink);rect(19,-6,4,8,steel)
+  rect(19,6,4,2,mint);rect(20,8,2,4+Math.sin(t*17)*2,'#8effee')
   pen.restore()
  }
- disk(0,0,34,ink);disk(0,-1,32,'#61828e');disk(0,0,30,'#081d2b')
- for(let j=0;j<3;j++)for(let i=0;i<20;i++){
-  const a=t*.48+j*2*Math.PI/3+i/28
-  rect(Math.cos(a)*28,Math.sin(a)*28,1,1,mint)
- }
- rect(-8,30,16,7,ink);rect(-4,32,8,3,fire);rect(-2,33,4,1,white)
+ disk(0,0,18,ink);disk(0,-1,17,locked?fire:'#93b8bf');disk(0,0,15,'#081b2a')
+ rect(-5,14,10,5,ink);rect(-3,15,6,3,locked?fire:mint)
  pen.restore()
- return lift
+ const mark=marks[lane]
+ return {mark,u,v}
 }
-export function drawCity(ctx:CanvasRenderingContext2D,w:number,h:number,portrait:boolean,t:number){
+export function drawCity(ctx:CanvasRenderingContext2D,w:number,h:number,portrait:boolean,t:number,marks:HTMLCanvasElement[]){
  const height=portrait?318:360
- const scale=portrait?Math.max(h*.575/height,w/495):Math.max(h/height,w/1024)
+ const scale=portrait?Math.min(w/235,Math.max(h*.575/height,w/495)):Math.max(h/height,w/1024)
  const width=Math.ceil(w/scale),rows=Math.ceil(h/scale)
  const anchorX=Math.round(width*(portrait ? .5 : .736))
- const anchorY=Math.round(portrait?Math.min(h*.265/scale,147):rows*.43)
+ const anchorY=Math.round(portrait?Math.min(h*.212/scale,122):rows*.43)
  if(city.width!==width||city.height!==rows||cx!==anchorX||cy!==anchorY)build(width,rows,anchorX,anchorY)
  pen=live;pen.setTransform(1,0,0,1,0,0);pen.drawImage(city,0,0);pen.translate(cx,cy)
  for(const [x,y,phase,antenna] of lights){
@@ -213,9 +242,15 @@ export function drawCity(ctx:CanvasRenderingContext2D,w:number,h:number,portrait
   }
  }
  pen.drawImage(foreground,-cx,-cy)
- const lift=sentinel(t)
+ const drones=[1,3,5,0,2,4,6].map(lane=>patrol(t,lane,marks))
  ctx.imageSmoothingEnabled=false
  ctx.drawImage(stage,0,0,width*scale,rows*scale)
  ctx.imageSmoothingEnabled=true
- return {x:cx*scale,y:(cy+lift)*scale,size:40*scale}
+ // Keep fine strokes legible at phone sizes while retaining the pixel hulls.
+ ctx.save()
+ ctx.globalCompositeOperation='screen'
+ for(const {mark,u,v} of drones){
+  if(mark)ctx.drawImage(mark,(cx+u-11)*scale,(cy+v-11)*scale,22*scale,22*scale)
+ }
+ ctx.restore()
 }

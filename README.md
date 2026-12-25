@@ -16,6 +16,6 @@ The game uses two original audio layers with threat-dependent volume, Web Audio 
 
 ## Title screen
 
-Select a gatekeeper emblem to pin it for this session. The choice is visual only. The sentry cycles automatically until a selection is made, except with reduced motion enabled. The gate and animated pixel city are drawn on canvas in skyline.ts.
+Seven drones guard the entrance on the title screen. Each tracks and fires at a runner in its own lane. Reduced motion freezes the scene. The gate and animated pixel city are drawn on canvas in skyline.ts.
 
 Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. OFFGRID is independent and does not call any AI services.
