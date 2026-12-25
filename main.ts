@@ -225,7 +225,13 @@ function updateLinks(){
  links.innerHTML=total?'<strong>'+count+' / '+total+'</strong> '+(total===1?'relay':'relays')+' linked':'Gate open'
  links.classList.toggle('open',count===total)
 }
-function note(t){updateLinks();$('note').textContent=t}
+function targeted(){return b.agents.some(a=>patrol(a,s.t+1)===s.p)}
+function note(t){
+ updateLinks()
+ const danger=phase==='play'&&targeted()
+ $('console').classList.toggle('danger',danger)
+ $('note').textContent=danger?(t.startsWith('Safe move')?t+' · Move now!':'Move off this tile. Waiting gets you caught!'):t
+}
 function ui(){
  let scan=phase==='scan'
  let labels=scan?['Start moving →']:['←','↑','↓','→','Wait','Pulse','Hint','Retry']
@@ -241,7 +247,8 @@ function ui(){
  el.onclick=()=>scan?begin():action([3,0,2,1,4,5,6,7][i])
  $('controls').append(el)
  })
- note(scan?'Remember the red crosses. Avoid red brackets on your next move.':'Tap a nearby tile or wait. '+(b.keys.length?'Collect all gold relays.':'Reach the green gate.'))
+ note('Tap a nearby tile or wait. '+(b.keys.length?'Collect all gold relays.':'Reach the green gate.'))
+ if(scan)$('note').innerHTML=`<strong class="scanTitle"><i aria-hidden="true"></i>Plan your route</strong><span class="tips"><span><i class="trap"></i>Remember traps</span><span><i class="target"></i>Avoid targets</span></span>`
 }
 function begin(){phase='play';remaining=0;ui();fx(570,110)}
 function action(d){
@@ -277,7 +284,7 @@ function action(d){
  checkpoint={l:l+1,stats:{...stats},crossingTries:l%3===2?3:tries,totalCrossingTries:l%3===2?tries:null}
  try{localStorage.offgrid1=JSON.stringify(checkpoint);recordProgress()}catch{}
  $('status').textContent='Signal secured'
- updateLinks()
+ note('')
  $('note').innerHTML=`<strong class="cleared"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#08765f" d="M4 0h16v4h4v16h-4v4H4v-4H0V4h4z"/><path fill="#adffdc" d="M4 11h3v3h3v-3h3V8h3V5h3v6h-3v3h-3v3h-3v3H7v-3H4z"/></svg>Crossing complete</strong>
  <span class="routeStats"><span>Your turns <b>${s.t}</b></span><span>Shortest route <b>${b.solution.length}</b></span></span>`
  $('controls').innerHTML='<button class=primary id=next>'+(l===14?'Enter the core':l%3===2?'Next chapter':'Next crossing')+' →</button>'
@@ -327,11 +334,12 @@ function frame(t){
  if(!hud.hidden&&!manual.open&&!document.hidden){
 
  if(phase==='scan'){
+ $('console').style.setProperty('--scan',String(remaining/(7000+chapter()*850)))
  remaining-=dt;if(remaining<=0)begin()
  else $('status').innerHTML='Memorize &nbsp; '+(remaining/1000).toFixed(1)+' s<div style="transform:scaleX('+remaining/(7000+chapter()*850)+')"></div>'
  }else if(phase==='play'){
  if(pulse>0&&(pulse-=dt)<=0)note('Pulse ended · Move from memory')
- let risk=b.agents.some(a=>patrol(a,s.t+1)===s.p)
+ let risk=targeted()
  $('status').innerHTML='Crossing '+num(l+1)+' &nbsp; • &nbsp; Turn '+num(s.t)+(risk?' &nbsp; <span class=bad>Move now</span>':'')
  if(risk&&(beat-=dt)<0){fx(97,36,.23,.22);beat=790}
  music.volume+=((risk?.095:.24)-music.volume)*.08

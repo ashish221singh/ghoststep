@@ -131,7 +131,14 @@ function paintGrid(b:Board,s:State,scan:boolean,t:number,f:number,result:Outcome
   ctx.imageSmoothingEnabled=false
   ctx.drawImage(runnerSprite(t,f<1),-2,4-Math.sin(f*Math.PI)*5,44,40)
  },failed?s.p:previous.p,failed?Math.min(1,age/.18):f)
- if(!result)for(const a of b.agents)tile(patrol(a,s.t+1),target)
+ if(!result)for(const a of b.agents){
+  const next=patrol(a,s.t+1)
+  tile(next,()=>{
+   if(next!==s.p)return target()
+   box(1,1,46,46,'#ff63232b')
+   box(33,2,13,16,red);box(38,4,3,7,'white');box(38,13,3,3,'white')
+  })
+ }
 }
 
 // A short rehearsal of real turns from this crossing. Never modify the player's state.
