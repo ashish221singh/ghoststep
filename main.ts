@@ -1,3 +1,4 @@
+import {identify,showCards} from './memories'
 import {caption,duration,renderFilm} from './cinema'
 import {checkpoint as paintCheckpoint,showCheckpoint} from './checkpoint.ts'
 import {board,step,solve,moves,patrol} from './logic.ts'
@@ -90,7 +91,7 @@ function screen(html,actions){
  page.innerHTML=html+'<div class=row></div>'
  let row=page.lastChild
  for(let [i,[name,fn]] of actions.entries()){
- let el=document.createElement('button');el.textContent=name;if(!i)el.className='primary';el.onclick=()=>{if(fn!==askReset)audioStart();fn()};row.append(el)
+ let el=document.createElement('button');el.textContent=name;if(!i)el.className='primary';el.onclick=()=>{if(phase!=='menu')audioStart();fn()};row.append(el)
  }
 }
 // Existing saves contain cumulative stats but no per-crossing times.
@@ -105,6 +106,7 @@ function recordProgress(){
 try{recordProgress()}catch{}
 const resetRun=$('resetRun') as HTMLDialogElement
 function freshRun(){
+ audioStart()
  checkpoint=undefined;l=0;stats={turns:0,falls:0,hints:0};intro()
 }
 function askReset(){
@@ -128,9 +130,16 @@ $('confirmReset').onclick=()=>{
 function home(){
  phase='menu'
  const saved=checkpoint&&checkpoint.l<15
- let actions=[[saved?'New run':'Start run',saved?askReset:freshRun]]
- if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
+ let actions=[[saved?'New run':'Start run',saved?()=>identify(askReset):()=>identify(freshRun)]]
+ if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>identify(()=>{audioStart();l=checkpoint.l;stats={...checkpoint.stats};intro()})])
  screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=ghost1" alt="GHOSTSTEP"></h1><p>The agents stole every thought but one.<br>Can you remember the way out?</p>',actions)
+ const count=Math.floor(records.cleared/3)
+ if(count){
+  const archive=document.createElement('button')
+  archive.id='archive';archive.textContent='Memory cards · '+count+' / 5'
+  archive.onclick=()=>showCards(count)
+  page.append(archive)
+ }
  showCheckpoint()
 }
 $('home').onclick=home
@@ -248,7 +257,16 @@ function action(d){
  $('status').textContent='Signal secured'
  note('Crossing complete · '+s.t+' turns · Shortest route '+b.solution.length)
  $('controls').innerHTML='<button class=primary id=next>'+(l===14?'Enter the core':l%3===2?'Next chapter':'Next crossing')+' →</button>'
- $('next').onclick=()=>{l++;if(l===15)ending();else intro()}
+ const advance=()=>{l++;if(l===15)ending();else intro()}
+ if(l%3===2){
+  const button=$('next')
+  button.textContent='View memory →'
+  let viewed=false
+  button.onclick=()=>{viewed=true;showCards(chapter()+1,advance)}
+  setTimeout(()=>{
+   if(!viewed&&phase==='won'&&button.isConnected&&!document.querySelector('dialog[open]'))button.click()
+  },1500)
+ }else $('next').onclick=advance
  }}
 function ending(choice=0){
  phase='end'
@@ -259,7 +277,7 @@ function ending(choice=0){
  renderFilm(art,14,duration,true)
 }
 window.addEventListener('keydown',e=>{
- if(manual.open||resetRun.open||e.metaKey||e.altKey||e.ctrlKey)return
+ if(document.querySelector('dialog[open]')||e.metaKey||e.altKey||e.ctrlKey)return
  let key=e.key.toLowerCase()
  if(phase==='film'&&key===' '&&!document.activeElement.matches('button:focus-visible')){e.preventDefault();if(!e.repeat)toggleFilm();return}
  if(key==='escape'){guide();return}

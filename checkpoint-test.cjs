@@ -28,6 +28,7 @@ const assert=require('node:assert/strict')
    await page.click('#help')
    await page.click('#close')
    await page.click('main .primary')
+   await page.click('#nameForm .primary')
    assert.equal(await page.locator('#checkpoint').isVisible(),false)
    await page.waitForFunction(()=>document.querySelector('#music').currentTime>0)
    if(!mobile){

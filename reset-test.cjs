@@ -10,7 +10,7 @@ const assert=require('node:assert/strict')
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(process.argv[2]||pathToFileURL(process.cwd()+'/index.html').href)
-  await page.evaluate(()=>{localStorage.offgrid1=JSON.stringify({l:4,stats:{turns:38,hints:1,falls:2}})})
+  await page.evaluate(()=>{localStorage.ghoststepName='Test';localStorage.offgrid1=JSON.stringify({l:4,stats:{turns:38,hints:1,falls:2}})})
   await page.reload()
   const read=()=>page.evaluate(()=>[localStorage.offgrid1,localStorage.ghoststepRecords])
   const initial=await read()

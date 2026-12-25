@@ -311,3 +311,17 @@ function location(level:number,t:number,pan:number){
  }
  p.restore()
 }
+
+// A fresh pixel buffer avoids importing remote image data into the export.
+export function memoryArt(c:number,out:CanvasRenderingContext2D){
+ film.width=270;film.height=156
+ p.translate(121,123)
+ location([0,5,7,10,14][c],2.1,22*c)
+ p.save();p.translate(-52,0);p.scale(1.55,1.55);player(.08+c*.19,true);p.restore()
+ if(c!==4){
+  guard(73,-65,2.3,undefined)
+  disk(73,-65,8,iron);disk(73,-65,5,orange);box(70,-68,4,3,cream)
+ }
+ out.imageSmoothingEnabled=false
+ out.drawImage(film,0,166,1080,624)
+}
