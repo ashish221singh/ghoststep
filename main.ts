@@ -1,11 +1,11 @@
 import {caption,duration,renderFilm} from './cinema'
 import {checkpoint as paintCheckpoint,showCheckpoint} from './checkpoint.ts'
 import {board,step,solve,moves,patrol} from './logic.ts'
-import {setup,draw,pick,ready} from './scene.ts'
+import {setup,draw,pick,finish,prepareFilm,previewGrid} from './crossing'
 const $=(id:string):any=>document.getElementById(id),page=$('page'),hud=$('hud'),music=$('music'),manual=$('manual')
 const titles=['The Spillway','Drowned Station','Hanging Forest','The Dead City','The God Machine']
 const brief=[
-'Cross to the green gate. Memorize red crosses. Red corner marks show the Heron’s NEXT step.',
+'Remember the red crosses. The brackets show where the drone will land next.',
 'The Heron doubles back at the edge. Wait a beat to let it pass.',
 'An Owl sweeps vertically. Watch both targets. Never trade places with a machine.',
 'Touch the gold relay before the gate. All relays stay lit until collected.',
@@ -16,7 +16,7 @@ const brief=[
 'Moving onto a vacated panel is safe unless you swap places with the patrol.',
 'Jackal patrols the lower lane. Find a gap before heading north.',
 'Cross the Owl’s lane twice. Its red brackets predict the next landing.',
-'The signal is coming from above the lift. Get both relays to open the lift.',
+'The signal is coming from the roof. Get both relays to open the lift.',
 'The Warden sweeps the third column. Look for gaps between the patrols.',
 'Three relays power the core. Plan your first few moves, then use Pulse.',
 'Sever the last three links. Reach the gate. Leave no trail home.'
@@ -60,16 +60,20 @@ function buttonCue(e){
  else fx(button.classList.contains('primary')?760:580,1040,.065,.045)
 }
 for(const event of ['pointerover','focusin','click'])document.addEventListener(event,buttonCue,true)
-$('sound').onclick=()=>{muted=!muted;audioStart();$('sound').textContent=muted?'♫ OFF':'♫ ON'}
-$('help').onclick=()=>manual.showModal()
+$('sound').onclick=()=>{muted=!muted;audioStart();syncVoice();$('sound').textContent=muted?'♫ OFF':'♫ ON'}
+$('help').onclick=()=>guide()
 $('close').onclick=()=>manual.close()
-for(let i=0;i<85;i++)$('rain').innerHTML+='<i style="left:'+Math.random()*105+'%;animation-duration:'+(Math.random()*.6+.55)+'s;animation-delay:-'+Math.random()*2+'s"></i>'
-function bg(c){
- let box=$('sky'),x=(c-1)%2,y=c>2?1:0
- box.style.background=c?'url(concepts/views.png) '+x*100+'% '+y*100+'% / '+(box.clientWidth>box.clientHeight?'201% auto':'auto 201%')+' no-repeat':'url(concepts/spillway.png) center / cover'
- $('rain').hidden=c===4
+const voice=$('voice') as HTMLAudioElement
+function syncVoice(){
+ if(phase!=='film'||paused||document.hidden||manual.open||muted||l>=12){voice.pause();return}
+ voice.currentTime=elapsed
+ voice.play().catch(()=>{})
 }
+manual.addEventListener('close',syncVoice)
+document.addEventListener('visibilitychange',syncVoice)
+function guide(){manual.showModal();voice.pause()}
 function screen(html,actions){
+ voice.pause()
  music.volume=.24;document.body.className='';$('world').hidden=true;hud.hidden=true;page.hidden=false
  page.innerHTML=html+'<div class=row></div>'
  let row=page.lastChild
@@ -78,7 +82,7 @@ function screen(html,actions){
  }
 }
 function home(){
- phase='menu';bg(0)
+ phase='menu'
  const saved=checkpoint&&checkpoint.l<15
  let actions=[[saved?'New run':'Start run',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
  if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
@@ -95,25 +99,38 @@ function filmScreen(movie:boolean){
  const label='Chapter '+num(c+1)+' / 05 &nbsp; · &nbsp; '+scenes[l]
  const action=movie?[['Skip film →',()=>filmScreen(false)],['Pause',toggleFilm]]:[['Scan crossing',start],['Replay film',()=>filmScreen(true)]]
  const heading='<small class="coordinates">'+label+'</small>'
- const content=movie?heading+'<div class="subtitles" aria-live="polite"></div><progress max="'+duration+'" value="0"></progress>':
+ const content=movie?heading+'<span class="signalTag"></span><div class="subtitles" aria-live="polite"></div><progress max="'+duration+'" value="0"></progress>':
  heading+'<h2>'+titles[c]+'</h2><div class=route>'+titles.map((_,i)=>'<span class="'+(i<=c?'on':'')+'"></span>').join('')+'</div><p>'+brief[l]+'</p>'
  screen('<canvas id="film" aria-hidden="true"></canvas>'+content,action)
  document.body.className=movie?'cinema':'landing briefing'
- if(movie)playFilm(0)
+ if(movie){
+  prepareFilm(l)
+  if(l<12){
+   voice.src='voice/'+num(l+1)+'.mp3'
+   music.volume=.085
+   syncVoice()
+  }
+  playFilm(0)
+ }
  else renderFilm($('film'),l,duration,true)
 }
 function toggleFilm(){
- paused=!paused
+ paused=!paused;syncVoice()
  page.querySelector('.row button:last-child').textContent=paused?'Resume':'Pause'
 }
 function playFilm(dt){
  if(manual.open||document.hidden||paused)return
- elapsed+=dt/1000
+ if(l<12&&!voice.paused&&!voice.ended&&!muted&&voice.readyState>=2)elapsed=voice.currentTime
+ else elapsed+=dt/1000
  if(elapsed>=duration){filmScreen(false);return}
  const frame=Math.floor(elapsed*24)
  if(frame===filmFrame)return
  filmFrame=frame
  renderFilm($('film'),l,elapsed,false)
+ if(elapsed>=3.6)previewGrid($('film'),elapsed)
+ const tag=elapsed<3.6?(l<12?'Recovered signal ':'Signal lost · ')+num(l+1):elapsed<6.2?'Patrol scan':'First five moves'
+ const badge=page.querySelector('.signalTag')
+ if(badge.textContent!==tag)badge.textContent=tag
  const subtitle=page.querySelector('.subtitles'),line=caption(l,elapsed)
  if(subtitle.textContent!==line)subtitle.textContent=line
  page.querySelector('progress').value=elapsed
@@ -121,14 +138,23 @@ function playFilm(dt){
 function intro(){filmScreen(!reducedMotion.matches)}
 function start(){
  b=board(l);s=b.s;phase='scan';pulse=0;used=false;remaining=7000+chapter()*850
- bg(chapter())
- page.hidden=true;hud.hidden=false;$('world').hidden=false;document.body.className='play';setup(b,l,false)
- $('mission').innerHTML='<small>'+num(chapter()+1)+' / 05 &nbsp; '+titles[chapter()]+' &nbsp; · &nbsp; '+(1+l%3)+'/3</small><h3>'+scenes[l]+'</h3><p>'+brief[l]+'</p>'
- $('keyline').innerHTML='<span class=bad>✕ Live panel</span><span class=bad>⌖ Next patrol</span><span style="color:#ffbf55">◆ Relay</span><b>⊓ Exit</b>'
- $('legend').innerHTML='<span class=bad>✕ &nbsp; Live panel<br>⌖ &nbsp; Next patrol</span><br><span style="color:#ffbf55">◆ &nbsp; Relay</span><br><b>⊓ &nbsp; Exit gate</b><br>↑ ↓ ← → &nbsp; Move'
+
+ page.hidden=true;hud.hidden=false;$('world').hidden=false;document.body.className='play';setup(b,l)
+ $('mission').innerHTML='<small>'+titles[chapter()]+'</small><h3>'+scenes[l]+'</h3><p>'+brief[l]+'</p><footer>Chapter '+num(chapter()+1)+'<div>'+[0,1,2].map(i=>'<i class="'+(i<=l%3?'done':'')+'"></i>').join('')+'</div></footer>'
+ const labels=['Trap','Next patrol','Relay','Gate']
+ const key=['trap','target','relay','exit'].map((type,i)=>'<span><i class="'+type+'"></i>'+labels[i]+'</span>').join('')
+ $('keyline').innerHTML=key
+ $('legend').innerHTML='<small>Tile guide</small>'+key+'<div class="links"></div>'
  fx(140,1100,.8);ui()
 }
-function note(t){$('note').textContent=t}
+function updateLinks(){
+ const total=b.keys.length
+ const count=b.keys.filter((_,i)=>s.m&1<<i).length
+ const links=$('legend').querySelector('.links')
+ links.innerHTML=total?'<strong>'+count+' / '+total+'</strong> '+(total===1?'relay':'relays')+' linked':'Gate open'
+ links.classList.toggle('open',count===total)
+}
+function note(t){updateLinks();$('note').textContent=t}
 function ui(){
  let scan=phase==='scan'
  let labels=scan?['Start moving →']:['←','↑','↓','→','Wait','Pulse','Hint','Retry']
@@ -161,7 +187,7 @@ function action(d){
  if(!v){note('Edge of the crossing');return}
  stats.turns++
  if(v.error){
- phase='fail';stats.falls++;fx(220,26,.75,.33)
+ finish(b,s,v.p);phase='fail';stats.falls++;fx(220,26,.75,.33)
  $('status').innerHTML='<span class=bad>Signal lost</span>'
  note(v.error+' · Study the revealed panels, then retry.')
  $('controls').innerHTML='<button class=primary id=retry>Retry crossing ↵</button>'
@@ -172,7 +198,7 @@ function action(d){
  note(got?'Relay linked · '+(left?left+' remaining':'Gate unlocked'):left?'Reach '+left+' gold relay'+(left>1?'s':'')+' before exiting.':'Reach the green gate.')
  if(got)fx(320,930,.45);else fx(d===4?210:115,42,.13)
  if(s.win){
- phase='won';fx(190,990,.85)
+ finish(b,s,s.p);phase='won';fx(190,990,.85)
  checkpoint={l:l+1,stats:{...stats}}
  try{localStorage.offgrid1=JSON.stringify(checkpoint)}catch{}
  $('status').textContent='Signal secured'
@@ -184,12 +210,15 @@ function ending(choice=0){
  phase='end'
  if(!choice)screen('<small>NEXUS / Final transmission</small><h2>One last signal</h2><p>The gate opens. You can cut the link and vanish, or broadcast the safe route to everyone still inside. NEXUS is listening.</p>',[['Cut the link',()=>ending(1)],['Send the route',()=>ending(2)]])
  else screen('<small>Journey complete / 15 crossings</small><h2>'+(choice===1?'Gone without a trace':'Signal sent')+'</h2><p>'+(choice===1?'You pull the cable. The patrols sweep the empty bridge as you slip into the valley.':'Your route flashes across the city. The drones turn toward the transmitter. Behind them, hundreds of runners cross the bridge.')+'</p><small>'+stats.turns+' actions · '+stats.falls+' detections · '+stats.hints+' hints</small>',[['Main menu',home],['Other ending',()=>ending()]])
+ const art=document.createElement('canvas');art.id='film';page.prepend(art)
+ document.body.className='landing briefing finale'
+ renderFilm(art,14,duration,true)
 }
 window.addEventListener('keydown',e=>{
  if(manual.open||e.metaKey||e.altKey||e.ctrlKey)return
  let key=e.key.toLowerCase()
  if(phase==='film'&&key===' '&&!document.activeElement.matches('button:focus-visible')){e.preventDefault();if(!e.repeat)toggleFilm();return}
- if(key==='escape'){manual.showModal();return}
+ if(key==='escape'){guide();return}
  if(e.repeat)return
  if(key===' '&&document.activeElement?.matches('button:focus-visible'))return
  if(key==='enter'&&document.activeElement.tagName!=='BUTTON'){document.querySelector<HTMLButtonElement>(phase==='won'||phase==='fail'||phase==='scan'?'#controls button':'main .primary')?.click();return}
@@ -226,7 +255,11 @@ function frame(t){
  requestAnimationFrame(frame)
 }
 window.addEventListener('resize',()=>{
- if(phase==='intro'||phase==='film')renderFilm($('film'),l,phase==='intro'?duration:elapsed,phase==='intro')
- else bg(phase==='menu'?0:chapter())
+ if(phase==='end')renderFilm($('film'),14,duration,true)
+ else if(phase==='intro'||phase==='film'){
+  renderFilm($('film'),l,phase==='intro'?duration:elapsed,phase==='intro')
+  if(phase==='film'&&elapsed>=3.6)previewGrid($('film'),elapsed)
+ }
+
 })
-ready.then(()=>{home();requestAnimationFrame(frame)}).catch(e=>{page.textContent=String(e)})
+home();requestAnimationFrame(frame)

@@ -2,21 +2,81 @@ import {marks} from './checkpoint'
 
 // One line for each shot. The POV stays with the same runner across all crossings.
 const lines=[
- ['They took my name. My face. Even the sound of my voice.', 'But when the spillway opened, my feet knew where to go.', 'Three steps. Wait for the light. Then run.'],
- ['The water climbed another notch.', 'The patrol turned back before I expected it.', 'I held my breath and let it pass.'],
- ['I could see the station across the floodgate.', 'A second light cut across the first.', 'There was a gap between them. Just one step wide.'],
- ['The station was underwater. The speakers still worked.', 'A voice called out a platform number. My voice.', 'I followed it down to the tracks.'],
- ['A single light blinked across the rails.', 'The water carried the sound of my footsteps.', 'I needed a way back before the patrol heard me.'],
- ['The last train left years ago.', 'Something in the signal box was still sending directions.', 'The next stop was above the trees.'],
- ['Someone had tied orange thread around the branches.', 'I found the other end in my pocket.', 'How many times had I taken this path?'],
- ['Two lights burned through the leaves.', 'Each one lit half the bridge.', 'I had to reach them both.'],
- ['The bridge swayed over the canopy.', 'An agent crossed it first.', 'I stepped into the shadow it left behind.'],
- ['Every window lit up when I reached the city.', 'On every screen, I saw myself running.', 'The feed was three seconds ahead.'],
- ['Glass towers doubled every searchlight.', 'Only one reflection followed my steps.', 'I watched where it went next.'],
- ['The signal came from above the clouds.', 'The lift had two dead switches.', 'I knew which one to touch first.'],
- ['At the top, I found a machine full of memories.', 'I could hear a thousand voices trying to get out.', 'Mine was one of them.'],
- ['Three links held the network together.', 'I felt a memory return with each flicker.', 'I remembered why I came here.'],
- ['I had left myself a way out.', 'The agents had followed me all the way to the core.', 'One last crossing. Then I could send the route back.']
+ [
+  "They stole my name. But my feet remember.",
+  "Those red crosses hide live traps.",
+  "I have to reach the green gate."
+ ],
+ [
+  "The spillway is filling up.",
+  "That drone turns back at the edge.",
+  "I can wait and let it pass."
+ ],
+ [
+  "The floodgate is closing.",
+  "A second drone sweeps up and down.",
+  "I need to watch both targets."
+ ],
+ [
+  "My voice echoes through the flooded station.",
+  "A gold relay powers the gate.",
+  "I need to step on it first."
+ ],
+ [
+  "Water covers the old tracks.",
+  "The relay is on the far side.",
+  "I need a path back to the gate."
+ ],
+ [
+  "The last train left years ago.",
+  "I can still hear the rails ticking.",
+  "One pulse will reveal the traps again."
+ ],
+ [
+  "Someone tied my scarf to the trees.",
+  "That guard follows a square.",
+  "It pauses at opposite corners."
+ ],
+ [
+  "Two lights cut through the branches.",
+  "Both relays have to be lit.",
+  "I can take them in either order."
+ ],
+ [
+  "The skybridge sways beneath me.",
+  "I can follow a drone into an empty tile.",
+  "But we must never trade places."
+ ],
+ [
+  "Every window shows me running.",
+  "A new patrol guards the lower lane.",
+  "I need a gap to head north."
+ ],
+ [
+  "The glass towers double every searchlight.",
+  "The red brackets show the next landing.",
+  "I can cross behind the guard."
+ ],
+ [
+  "My signal is coming from above.",
+  "Two relays control the lift.",
+  "I need both to reach the roof."
+ ],
+ [
+  "The machine knows my every move.",
+  "The Warden sweeps the third column.",
+  "I need to time my crossing."
+ ],
+ [
+  "My memories are inside the core.",
+  "Three relays hold the gate shut.",
+  "I’ll save my pulse for the last stretch."
+ ],
+ [
+  "I remember why I came here.",
+  "Three final links. Five guards.",
+  "Beyond that gate, I can send the route back."
+ ]
 ]
 export const duration=10.8
 export function caption(level:number,time:number){return lines[level][Math.min(2,Math.floor(time/3.6))]}
@@ -42,10 +102,10 @@ function rod(x:number,y:number,X:number,Y:number,w:number,c:string){
  const n=Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y),1))
  for(let i=0;i<=n;i++)box(x+(X-x)*i/n,y+(Y-y)*i/n,w,w,c)
 }
-function scenery(c:number,t:number,pan:number){
+function scenery(c:number,t:number,pan:number,level:number){
  const [sky,light,sun,far,near]=palettes[c]
  const grad=p.createLinearGradient(0,-175,0,20)
- grad.addColorStop(0,sky);grad.addColorStop(.72,light);grad.addColorStop(1,far)
+ grad.addColorStop(0,skies[level]);grad.addColorStop(.72,light);grad.addColorStop(1,far)
  p.fillStyle=grad;p.fillRect(-800,-500,1600,1000)
  disk(36-pan*.04,-91,48,sun)
  for(let i=0;i<50;i++)box((i*163-t*3)%1000-480,-160+i*43%105,18+i%6*7,1+i%3,'#fffde556')
@@ -142,18 +202,112 @@ export function renderFilm(canvas:HTMLCanvasElement,level:number,time:number,bri
  const W=Math.ceil(w/scale),H=Math.ceil(h/scale)
  if(film.width!==W)film.width=W
  if(film.height!==H)film.height=H
- const c=Math.floor(level/3),pan=shot===2?140*u:time*3
+ const c=Math.floor(level/3),pan=(shot===2?140*u:time*(3+level%3*7))+level*5
  const anchor=shot===1 ? .41 : briefing&&!mobile ? .69 : .5
  p.setTransform(1,0,0,1,Math.round(W*anchor),Math.round(H*(briefing&&mobile ? .37 : .72)))
- scenery(c,time,pan)
- const x=shot===0?-75+u*58:shot===2?-35+u*54:-24
+ location(level,time,pan)
+ const x=shot===0?-75+u*(level%3===1?22:58):shot===2?-35+u*54:-24
  const y=(shot===1?-49:-66)+4*wave(time*2)
  guard((shot===1?29:52)+wave(time)*12,y,time,marks[level%7])
- if(shot!==1&&W*(1-anchor)>146)guard(112-13*wave(time),y-30,time+.9,marks[(level+3)%7])
+ if(level>=2&&shot!==1&&W*(1-anchor)>146)guard(112-13*wave(time),y-30,time+.9,marks[(level+3)%7])
  p.save();p.translate(Math.round(x),0);player(time,shot===0||shot===2);p.restore()
  for(let i=0;i<60;i++)box((i*183+time*13)%850-430,40-(i*43+time*7)%210,1,1,cream)
  if(canvas.width!==w)canvas.width=w
  if(canvas.height!==h)canvas.height=h
  const out=canvas.getContext('2d')!
  out.imageSmoothingEnabled=false;out.drawImage(film,0,0,w,h)
+}
+
+// The board uses the film set without its foreground actors.
+export function backdrop(target:HTMLCanvasElement,level:number){
+ const w=target.width,h=target.height
+ const scale=Math.max(h/290,w/820)
+ film.width=Math.ceil(w/scale);film.height=Math.ceil(h/scale)
+ p.translate(Math.floor(film.width*.68),Math.floor(film.height*.76))
+ location(level,0,level*9)
+ const ctx=target.getContext('2d')!
+ ctx.imageSmoothingEnabled=false
+ ctx.drawImage(film,0,0,w,h)
+}
+export function runnerSprite(t:number,moving:boolean){
+ if(film.width!==44||film.height!==40){film.width=44;film.height=40}
+ p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,44,40)
+ p.translate(25,38);player(t,moving)
+ return film
+}
+// Stage signatures appear in the establishing shot and behind the playable grid.
+const skies=[
+ '#87ccdb','#4c9ec6','#496484','#98bfda','#367f92','#463e7f',
+ '#80c5a8','#3ea49e','#34706f','#fdad73','#79749b','#403775',
+ '#675083','#823c57','#341a37'
+]
+function location(level:number,t:number,pan:number){
+ const c=Math.floor(level/3)
+ scenery(c,t,pan,level)
+ const x=35-pan*.09
+ p.save();p.translate(Math.round(x),-32)
+ switch(level){
+  case 0: // intake meters
+   for(let i=0;i<3;i++){
+    box(-112+i*18,-36,12,37,ink);box(-110+i*18,-29,8,24,iron)
+    box(-110+i*18,-10-i*5,8,5+i*5,ice)
+   }
+   break
+  case 1:
+   for(let y=0;y<55;y++)box(-600,25-y,1200,1,'#2fa6ce88')
+   for(let j=0;j<90;j++)box(j*47%460-240+wave(j+t)*8,-28+j%52,10,1,ice)
+   break
+  case 2:
+   for(let d of [-1,1]){
+    box(d*90,-130,16,160,iron)
+    for(let k=0;k<9;k++)box(d*90,-100+k*12,16,5,orange)
+   }
+   box(-89,-112+Math.min(45,t*10),185,14,ink)
+   break
+  case 3:
+   box(-122,-130,3,66,ink);box(-137,-81,35,30,ink)
+   p.fillStyle=cream;p.font='bold 20px monospace';p.fillText('9',-125,-59)
+   break
+  case 4:
+   for(let k=0;k<8;k++){box(-160+k*38,3,22,8,iron);box(-160+k*38,0,22,3,ice)}
+   rod(-170,5,180,5,2,iron);break
+  case 5:
+   for(let k=0;k<9;k++){
+    const u=k*74-260-(t*40)%220
+    box(u,-28,72,39,cream);box(u,-22,71,15,ink);box(u,0,72,4,orange)
+    for(let j=1;j<6;j++)box(u+12*j,-22,2,15,cream)
+   }break
+  case 6:
+   for(let j=0;j<260;j++)box(j-174,-45+wave(j*.05+t)*10,2,2,orange)
+   break
+  case 7:
+   for(const u of [-117,68]){
+    box(u,-55,6,89,ink);disk(u+3,-55,13,'#ffba4188');disk(u+3,-55,7,cream)
+   }break
+  case 8:
+   for(let j=-240;j<240;j++){
+    const y=-40-j*j*.0017
+    box(j,y,2,2,iron);if(j%20===0)box(j,y,1,-y+10,iron)
+   }break
+  case 9:
+   for(let j=0;j<5;j++){box(j*72-165,-50,24,34,ink);box(j*72-163,-48,20,28,ice);box(j*72-159,-42,10,12,iron)}break
+  case 10:
+   for(let j=0;j<10;j++)rod(j*42-198,-134,j*42-240,22,4,'#fff9e67a')
+   break
+  case 11:
+   for(const u of [-130,45])box(u,-200,7,240,ink)
+   box(-128,-20-(t*14)%70,178,8,orange);break
+  case 12:
+   for(let i=0;i<44;i++)box(Math.cos(i+t*.32)*90,-30+wave(i+t*.32)*90,4,4,cream)
+   break
+  case 13:
+   for(const u of [-115,-10,87]){rod(u,-58,5,-21,3,orange);disk(u,-58,9,ink);disk(u,-58,6,cream)}
+   break
+  case 14:
+   for(let i=0;i<32;i++){
+    const a=i*Math.PI/16+t*.14
+    rod(6+80*Math.cos(a),-21+80*wave(a),6+140*Math.cos(a),-21+140*wave(a),2,'#ff502d8c')
+   }
+ }
+ p.restore()
 }

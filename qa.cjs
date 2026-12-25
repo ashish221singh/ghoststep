@@ -9,6 +9,7 @@ await page.goto('file://'+process.cwd()+'/index.html')
 let click=sel=>page.click(sel,{timeout:5000})
 await click('main button')
 for(let i=0;i<15;i++){
+if(i<12)await page.waitForFunction(()=>document.querySelector('#voice').currentTime>0&& !document.querySelector('#voice').paused)
 await click('.cinema main .primary');await click('.briefing main .primary')
 if(!i){
 await page.waitForTimeout(800)
