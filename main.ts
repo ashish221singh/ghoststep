@@ -1,3 +1,4 @@
+import {track,cardEvent} from './analytics'
 import {identify,showCards} from './memories'
 import {caption,duration,renderFilm} from './cinema'
 import {checkpoint as paintCheckpoint,showCheckpoint} from './checkpoint.ts'
@@ -80,6 +81,7 @@ function showExample(){
 }
 $('demo').onclick=()=>{moved=!moved;showExample()}
 function guide(){
+ track('guide_open')
  moved=false;showExample()
  $('records').textContent='Crossings cleared: '+records.cleared+' / 15 · Chapters completed: '+Math.floor(records.cleared/3)+' / 5 · Best full run: '+(records.best?records.best+' turns':'Finish all 15 to set a record.')
  manual.showModal();voice.pause()
@@ -124,6 +126,7 @@ function recordProgress(){
 try{recordProgress()}catch{}
 const resetRun=$('resetRun') as HTMLDialogElement
 function freshRun(){
+ track('run_start')
  audioStart()
  checkpoint=undefined;l=0;tries=3;stats={turns:0,falls:0,hints:0};intro()
 }
@@ -149,7 +152,7 @@ function home(){
  phase='menu'
  const saved=checkpoint&&checkpoint.l<15
  let actions=[[saved?'New run':'Start run',saved?()=>identify(askReset):()=>identify(freshRun)]]
- if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>identify(()=>{audioStart();l=checkpoint.l;tries=checkpoint.crossingTries??(checkpoint.nextTries?checkpoint.nextTries+2:l%3===0?3:null);stats={...checkpoint.stats};intro()})])
+ if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>identify(()=>{audioStart();track('run_resume');l=checkpoint.l;tries=checkpoint.crossingTries??(checkpoint.nextTries?checkpoint.nextTries+2:l%3===0?3:null);stats={...checkpoint.stats};intro()})])
  screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=ghost1" alt="GHOSTSTEP"></h1><p>The agents stole every thought but one.<br>Can you remember the way out?</p>',actions)
  const count=Math.floor(records.cleared/3)
  if(count){
@@ -168,7 +171,7 @@ function filmScreen(movie:boolean){
  phase=movie?'film':'intro'
  elapsed=0;paused=false;filmFrame=-1
  const label='Chapter '+num(c+1)+' / 05 &nbsp; · &nbsp; '+scenes[l]
- const action=movie?[['Skip film →',()=>filmScreen(false)],['Pause',toggleFilm]]:[['Scan crossing',start],['Replay film',()=>filmScreen(true)]]
+ const action=movie?[['Skip film →',()=>{track('film_skip');filmScreen(false)}],['Pause',toggleFilm]]:[['Scan crossing',start],['Replay film',()=>filmScreen(true)]]
  const heading='<small class="coordinates">'+label+'</small>'
  const content=movie?heading+'<span class="signalTag"></span><div class="subtitles" aria-live="polite"></div><progress max="'+duration+'" value="0"></progress>':
  heading+'<h2>'+titles[c]+'</h2><div class=route>'+titles.map((_,i)=>'<span class="'+(i<=c?'on':'')+'"></span>').join('')+'</div><p>'+brief[l]+'</p>'
@@ -208,6 +211,7 @@ function playFilm(dt){
 }
 function intro(){filmScreen(!reducedMotion.matches)}
 function start(){
+ track('scan_'+num(l+1))
  b=board(l);s=b.s;phase='scan';pulse=0;used=false;remaining=7000+chapter()*850
 
  page.hidden=true;hud.hidden=false;$('world').hidden=false;document.body.className='play';setup(b,l)
@@ -252,25 +256,26 @@ function ui(){
  note(b.keys.length?'Collect all gold relays to unlock the gate.':'Reach the green gate.')
  if(scan)$('note').innerHTML=`<strong class="scanTitle"><i aria-hidden="true"></i>Plan your route</strong><span class="tips"><span><i class="trap"></i>Remember traps</span><span><i class="target"></i>Avoid targets</span></span>`
 }
-function begin(){phase='play';remaining=0;ui();fx(570,110)}
+function begin(){track('play');track('crossing_'+num(l+1)+'_start');phase='play';remaining=0;ui();fx(570,110)}
 function action(d){
  if(d===7){
-  if(phase==='play'||phase==='scan')addTry()
+  if(phase==='play'||phase==='scan'){track('crossing_'+num(l+1)+'_restart');addTry()}
   else if(phase!=='fail')return
   start();return
  }
  if(phase!=='play')return
  if(d===5){
- if(!used){pulse=3000;used=true;ui();note('Pulse active · Live panels revealed');fx(130,900,.6)}
+ if(!used){track('pulse_used');pulse=3000;used=true;ui();note('Pulse active · Live panels revealed');fx(130,900,.6)}
  return}
  if(d===6){
- let path=solve(b,s);stats.hints++
+ track('hint_used');let path=solve(b,s);stats.hints++
  note(path?'Safe move · '+['Up ↑','Right →','Down ↓','Left ←','Wait'][path[0]]:'Route blocked. Retry this crossing.');return
  }
  let v=step(b,s,d)
  if(!v){note('Edge of the crossing');return}
  stats.turns++
  if(v.error){
+ track('crossing_'+num(l+1)+(v.error==='Live panel'?'_trap':'_caught'))
  finish(b,s,v.p);phase='fail';addTry();stats.falls++;fx(220,26,.75,.33)
  $('status').innerHTML='<span class=bad>Signal lost</span>'
  note(v.error+' · Study the revealed panels, then retry.')
@@ -282,6 +287,9 @@ function action(d){
  note(got?'Relay linked · '+(left?left+' remaining':'Gate unlocked'):left?'Reach '+left+' gold relay'+(left>1?'s':'')+' before exiting.':'Reach the green gate.')
  if(got)fx(320,930,.45);else fx(d===4?210:115,42,.13)
  if(s.win){
+ track('crossing_'+num(l+1)+'_clear')
+ if(l%3===2)cardEvent(chapter()+1,'clear')
+ if(l===14)track('run_complete')
  finish(b,s,s.p);phase='won';fx(190,990,.85)
  checkpoint={l:l+1,stats:{...stats},crossingTries:l%3===2?3:tries,totalCrossingTries:l%3===2?tries:null}
  try{localStorage.offgrid1=JSON.stringify(checkpoint);recordProgress()}catch{}
@@ -302,6 +310,7 @@ function action(d){
  }else $('next').onclick=advance
  }}
 function ending(choice=0){
+ if(choice)track(choice===1?'ending_vanish':'ending_broadcast')
  phase='end'
  if(!choice)screen('<small>NEXUS / Final transmission</small><h2>One last signal</h2><p>The gate opens. You can cut the link and vanish, or broadcast the safe route to everyone still inside. NEXUS is listening.</p>',[['Cut the link',()=>ending(1)],['Send the route',()=>ending(2)]])
  else screen('<small>Journey complete / 15 crossings</small><h2>'+(choice===1?'Gone without a trace':'Signal sent')+'</h2><p>'+(choice===1?'You pull the cable. The patrols sweep the empty bridge as you slip into the valley.':'Your route flashes across the city. The drones turn toward the transmitter. Behind them, hundreds of runners cross the bridge.')+'</p><small>'+stats.turns+' actions · '+stats.falls+' detections · '+stats.hints+' hints</small>',[['Main menu',home],['Other ending',()=>ending()]])

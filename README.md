@@ -56,3 +56,9 @@ Seven drones guard the entrance on the title screen. Each tracks and fires at a 
 Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. GHOSTSTEP is independent and does not call any AI services.
 
 Chapter sharing counts three initial tries, one per crossing, plus each failed crossing or manual restart. Moves and waits only advance the turn counter. The archive keeps the lowest try count per chapter. Older chapters without retry history share without a score.
+
+## Analytics
+
+Only the public GitHub Pages path loads GA4, after opt-in. Change this in Field Guide under Progress and personal bests. Names, card text, files and checkpoint contents stay out of game events. The game works without analytics. Local files and users who decline or block analytics are excluded.
+
+Run `node reports.mjs 7` or `node reports.mjs 1 --live` on a machine with the Google Cloud CLI and authorized account configured via GHOSTSTEP_ACCOUNT or local git config ghoststep.account. The report uses short-lived read-only credentials. Compare users for page_view and play to see visitors and players. Counts for play include each crossing attempt. Chapter shares count resolved Web Share requests, which cannot confirm a published post. Copies and save clicks are separate. Run `node analytics-test.cjs` to test without sending data.

@@ -1,3 +1,4 @@
+import {cardEvent} from './analytics'
 import {memoryArt} from './cinema'
 const $=(id:string)=>document.getElementById(id)!
 const nameDialog=$('runnerName') as HTMLDialogElement
@@ -112,17 +113,20 @@ function paint(){
 export function showCards(count:number,scores:Record<number,number>,next?:()=>void){
  tries=scores
  total=count;chapter=count-1;advance=next
+ cardEvent(chapter+1,'view')
  gallery.showModal()
  gallery.scrollTop=0
  paint()
  if(document.fonts.status==='loading')document.fonts.ready.then(()=>{if(gallery.open)paint()})
 }
-$('older').onclick=()=>{if(chapter>0){chapter--;paint()}}
-$('newer').onclick=()=>{if(chapter<total-1){chapter++;paint()}}
+$('older').onclick=()=>{if(chapter>0){chapter--;cardEvent(chapter+1,'view');paint()}}
+$('newer').onclick=()=>{if(chapter<total-1){chapter++;cardEvent(chapter+1,'view');paint()}}
 $('dismissCards').onclick=()=>gallery.close()
 $('forward').onclick=()=>{gallery.close();advance?.()}
+download.addEventListener('click',()=>cardEvent(chapter+1,'save'))
 async function copy(){
- try{await navigator.clipboard.writeText(message.value);$('shareStatus').textContent='Message and link copied.'}
+ const stage=chapter+1
+ try{await navigator.clipboard.writeText(message.value);cardEvent(stage,'copy');$('shareStatus').textContent='Message and link copied.'}
  catch{message.focus();message.select();$('shareStatus').textContent='Copy the selected message and link.'}
 }
 $('copyCard').onclick=copy
@@ -131,12 +135,16 @@ share.onclick=async()=>{
  if(!navigator.share){
   download.click();await copy();return
  }
+ const stage=chapter+1
+ cardEvent(stage,'share_start')
  try{
   const files=[file]
   const attach=navigator.canShare?.({files})
   if(!attach)$('shareStatus').textContent='Text sharing only here. Save the PNG to attach it.'
   await navigator.share({title:'GHOSTSTEP',text:message.value,...(attach?{files}:{})})
+  cardEvent(stage,'share')
  }catch(e){
+  if(e.name==='AbortError')cardEvent(stage,'share_cancel')
   if(e.name!=='AbortError')$('shareStatus').textContent='Use Save PNG and Copy message to share manually.'
  }
 }

@@ -8,10 +8,14 @@
 <link rel="icon" href="icons/ghoststep.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/180.png?v=ghost1">
 
-<link rel=stylesheet href=style.css><link rel=stylesheet href=checkpoint.css?v=dock1>
+<link rel=stylesheet href=style.css><link rel=stylesheet href=checkpoint.css?v=metrics1>
 <body class=landing><div id=sky></div><canvas id="checkpoint" aria-hidden="true"></canvas><div id=shade></div><div id=world></div><div id=rain></div>
 <header><button id=home aria-label="Main menu"><img src="icons/ghoststep.svg" alt="" width="34" height="34"> GHOSTSTEP</button><div><button id=help>FIELD GUIDE</button> <button id=sound>♫ ON</button></div></header>
 <main id=page></main>
+<aside hidden id="analyticsPrompt" aria-label="Analytics preference">
+<span>Allow Google Analytics cookies to measure visits, gameplay and sharing? Your name stays on this device.</span>
+<button id="declineMetrics">No thanks</button><button id="allowMetrics">Allow</button>
+</aside>
 <section id=hud hidden>
 <div id=playArea aria-hidden=true></div><div id=mission></div>
 <div id=status></div>
@@ -46,6 +50,7 @@
 <p>Pulse reveals traps for three seconds. Hint suggests one safe move. A trap or drone hit ends the attempt. Retry restarts this crossing.</p></details>
 <details><summary>Progress and personal bests</summary>
 <p id="records"></p>
+<label hidden id="analyticsPrefs"><input type="checkbox" id="analyticsChoice"> Allow Google Analytics cookies for game statistics</label>
 <p>Each cleared crossing saves in this browser. Confirming New run clears your checkpoint and run stats. Your records stay until you clear site data.</p></details>
 </div>
 <form method="dialog"><button class="primary">Got it &nbsp; →</button></form>
@@ -84,4 +89,4 @@
 <button id="forward" class="primary">Done</button>
 </div></div>
 </dialog>
-<audio id=voice preload=auto></audio><audio id=music src=pursuit.mp3 loop preload=none></audio><script src="game.js?v=dock1"></script></body></html>
+<audio id=voice preload=auto></audio><audio id=music src=pursuit.mp3 loop preload=none></audio><script src="game.js?v=metrics1"></script></body></html>

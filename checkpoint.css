@@ -383,11 +383,7 @@ kbd{display:inline-block;padding:3px 6px;background:white;border:1px solid #bdd0
 .play #console:has(#controls button:nth-child(2)) #note{
  color:#f2fffb;font:14px/1.25 Body;display:flex;align-items:center;justify-content:center;gap:10px;
 }
-.play #console:has(#controls button:nth-child(2)) #note:before{
- content:"";width:8px;height:8px;transform:rotate(45deg);background:#6df3d4;box-shadow:0 0 10px #4dfbd591
-}
 .play #console.danger:has(#controls button:nth-child(2)) #note{background:none;color:#ffbe91}
-.play #console.danger #note:before{background:#ff682c!important}
 .play #controls button:not(.primary){display:flex;justify-content:center;align-items:center;gap:7px;border-radius:7px;padding-inline:15px;background:#eaf6f3;box-shadow:0 3px #8baaae}
 .play #controls button:not(.primary):nth-child(-n+4){background:#234c60;border-color:#53768a;box-shadow:0 3px #061d29}
 .play #controls svg{width:17px;height:17px;pointer-events:none}
@@ -417,3 +413,8 @@ kbd{display:inline-block;padding:3px 6px;background:white;border:1px solid #bdd0
  .play #controls button:nth-child(n+5) svg{display:none}
  .play #controls button:not(.primary){font-size:11px}
 }
+#analyticsPrompt:not([hidden]){position:fixed;bottom:12px;right:12px;z-index:12;width:min(352px,calc(100% - 24px));background:#f8fcf8;color:#102e3d;box-shadow:0 5px 24px #102e3d30;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font:13px/1.45 Body;border-top:3px solid #ff692f}
+#analyticsPrompt span{grid-column:span 2}
+#analyticsPrompt button{background:#143947;color:white;padding:9px}
+body:not(.landing) #analyticsPrompt,.briefing #analyticsPrompt,.landing:has(#page h2) #analyticsPrompt{display:none}
+#analyticsPrefs{font:13px Body}
