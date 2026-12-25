@@ -418,3 +418,19 @@ kbd{display:inline-block;padding:3px 6px;background:white;border:1px solid #bdd0
 #analyticsPrompt button{background:#143947;color:white;padding:9px}
 body:not(.landing) #analyticsPrompt,.briefing #analyticsPrompt,.landing:has(#page h2) #analyticsPrompt{display:none}
 #analyticsPrefs{font:13px Body}
+
+@media(max-width:660px) and (min-height:521px){
+ .play #hud #keyline{
+  width:min(96%,425px);inset-inline:0;margin:auto;bottom:calc(var(--dock) - 2px);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;height:37px;
+  background:#f6fcf9;border:1px solid #a1c2c5;border-bottom:0;
+  border-radius:13px 13px 0 0;box-shadow:0 -3px 14px #112f3b12;
+  font:clamp(11px,3.2vw,13px)/1 Body;letter-spacing:0
+ }
+ .play #keyline span{justify-content:center;gap:5px}
+ .play #keyline span+span{border-left:1px solid #c5dcd9}
+ .play #keyline i{width:16px;height:16px}
+ .play #keyline .target:before{border-width:2px}
+ .play #console:has(#controls button:nth-child(2)){border-radius:0 0 14px 14px}
+ .play #hud:has(.cleared,#retry) #keyline{display:none}
+}

@@ -218,7 +218,7 @@ function start(){
  $('mission').innerHTML='<small>'+titles[chapter()]+'</small><h3>'+scenes[l]+'</h3><p>'+brief[l]+'</p><footer>Chapter '+num(chapter()+1)+'<div>'+[0,1,2].map(i=>'<i class="'+(i<=l%3?'done':'')+'"></i>').join('')+'</div></footer>'
  const labels=['Trap','Next patrol','Relay','Gate']
  const key=['trap','target','relay','exit'].map((type,i)=>'<span><i class="'+type+'"></i>'+labels[i]+'</span>').join('')
- $('keyline').innerHTML=key
+ $('keyline').innerHTML=key.replace('Next patrol','Target')
  $('legend').innerHTML='<small>Tile guide</small>'+key+'<div class="links"></div>'
  fx(140,1100,.8);ui()
 }
