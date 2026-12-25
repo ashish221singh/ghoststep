@@ -95,12 +95,17 @@ function screen(html,actions){
  }
 }
 // Existing saves contain cumulative stats but no per-crossing times.
-const records={cleared:0,best:0}
+const records={cleared:0,best:0,milestones:{} as Record<number,number>}
 try{Object.assign(records,JSON.parse(localStorage.getItem('ghoststepRecords')||'{}'))}catch{}
 function recordProgress(){
  if(!checkpoint)return
  records.cleared=Math.max(records.cleared,checkpoint.l)
- if(checkpoint.l===15)records.best=Math.min(records.best||Infinity,checkpoint.stats.turns)
+ // Cumulative turns through each chapter, including failed attempts.
+ if(checkpoint.l%3===0&&checkpoint.stats.turns>0){
+  const stage=checkpoint.l/3
+  records.milestones[stage]=Math.min(records.milestones[stage]||Infinity,checkpoint.stats.turns)
+  if(stage===5)records.best=Math.min(records.best||Infinity,checkpoint.stats.turns)
+ }
  localStorage.setItem('ghoststepRecords',JSON.stringify(records))
 }
 try{recordProgress()}catch{}
@@ -137,7 +142,7 @@ function home(){
  if(count){
   const archive=document.createElement('button')
   archive.id='archive';archive.textContent='Memory cards · '+count+' / 5'
-  archive.onclick=()=>showCards(count)
+  archive.onclick=()=>showCards(count,{...records.milestones,5:records.best})
   page.append(archive)
  }
  showCheckpoint()
@@ -262,7 +267,7 @@ function action(d){
   const button=$('next')
   button.textContent='View memory →'
   let viewed=false
-  button.onclick=()=>{viewed=true;showCards(chapter()+1,advance)}
+  button.onclick=()=>{viewed=true;showCards(chapter()+1,{[chapter()+1]:stats.turns},advance)}
   setTimeout(()=>{
    if(!viewed&&phase==='won'&&button.isConnected&&!document.querySelector('dialog[open]'))button.click()
   },1500)

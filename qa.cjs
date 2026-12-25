@@ -29,7 +29,8 @@ if(i===14)await page.screenshot({path:'/tmp/off5.png'})
 await click('#next')
 if(i%3===2){
  await page.waitForSelector('#downloadCard[href]')
- if(!(await page.inputValue('#shareText')).includes('Test Runner'))throw Error('Name missing')
+ if(!(await page.getAttribute('#cardArt','aria-label')).includes('Test Runner'))throw Error('Name missing')
+ if(!(await page.inputValue('#shareText')).includes('turns'))throw Error('Score missing')
  await click('#forward')
 }
 }

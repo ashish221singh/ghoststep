@@ -15,6 +15,25 @@ const chapters=[
  ['The Dead City','Three seconds','The city showed me my next three steps.','I took a fourth it couldn’t predict.'],
  ['The God Machine','The way home','The agents kept a copy of every memory.','They forgot I could make new ones.']
 ]
+let turns:Record<number,number>={}
+function shareMessage(index:number){
+ const score=turns[index+1]
+ const posts=[
+  'I had 7 seconds to memorize the traps. 🧠\nI made it across The Spillway and unlocked my first memory in GHOSTSTEP!',
+  'Turns out standing still can save your life. 😅\nI escaped Drowned Station and unlocked my second memory in GHOSTSTEP.',
+  'I crossed the skybridge with drones on my heels. That’s 3 of 5 memories unlocked in GHOSTSTEP! 🌿',
+  'I’m one memory away from beating GHOSTSTEP. Just cleared The Dead City and unlocked my fourth. 🔓',
+  'The agents took my memories. I just stole all five back. 🔓\nI beat all 15 crossings in GHOSTSTEP!'
+ ]
+ const challenges=[
+  score?'I did it in '+score+' turns. Can you beat that?':'Can you get across without getting caught?',
+  score?'Six crossings in '+score+' turns. Can you get there faster?':'Can you make it through the station?',
+  score?'Nine crossings took me '+score+' turns. How many do you need?':'How far can you get without a hint?',
+  score?'12 crossings, '+score+' turns. Race you to the finish?':'Can you finish before I do?',
+  score?'My score is '+score+' turns. Who can do it in fewer?':'Can you unlock all five?'
+ ]
+ return posts[index]+'\n\n'+challenges[index]+'\n'+url
+}
 let name:string|null=null,chapter=0,total=0,afterName:()=>void,advance:(()=>void)|undefined
 let file:File|undefined,revision=0
 try{name=localStorage.getItem('ghoststepName')}catch{}
@@ -66,7 +85,7 @@ function paint(){
  label(runner,60,1297,58,ink,'Body',490)
  label('ashish221singh.github.io/offgrid/',562,1290,28,'#365565','Body',460)
  canvas.setAttribute('aria-label',runner+' cleared '+place+'. '+line1+' '+line2)
- message.value=runner+' recovered memory '+number(chapter+1)+'/05 in GHOSTSTEP — '+place+'.\n“'+line1+' '+line2+'”\nCan you remember the way out? '+url
+ message.value=shareMessage(chapter)
  $('shareStatus').textContent=''
  $('memoryHeading').textContent=advance?'Memory recovered':'Memory cards'
  $('cardIndex').textContent=number(chapter+1)+' / '+number(total)
@@ -84,7 +103,8 @@ function paint(){
   share.disabled=false
  },'image/png')
 }
-export function showCards(count:number,next?:()=>void){
+export function showCards(count:number,scores:Record<number,number>,next?:()=>void){
+ turns=scores
  total=count;chapter=count-1;advance=next
  gallery.showModal()
  gallery.scrollTop=0
