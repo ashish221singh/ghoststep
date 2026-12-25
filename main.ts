@@ -70,7 +70,7 @@ function home(){
  phase='menu';bg(0)
  let actions=[['Begin journey',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
  if(checkpoint&&checkpoint.l<15)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
- screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg" alt="OFFGRID"></h1><p>Two siblings. Five crossings. One way out.<br>Remember the path before the signal dies.</p>',actions)
+ screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=city1" alt="OFFGRID"></h1><p>Two siblings. Five crossings. One way out.<br>Remember the path before the signal dies.</p>',actions)
  showCheckpoint()
 }
 $('home').onclick=home
