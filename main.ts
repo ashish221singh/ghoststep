@@ -1,7 +1,7 @@
 import {caption,duration,renderFilm} from './cinema'
 import {checkpoint as paintCheckpoint,showCheckpoint} from './checkpoint.ts'
 import {board,step,solve,moves,patrol} from './logic.ts'
-import {setup,draw,pick,finish,prepareFilm,previewGrid} from './crossing'
+import {guideTurn,setup,draw,pick,finish,prepareFilm,previewGrid} from './crossing'
 const $=(id:string):any=>document.getElementById(id),page=$('page'),hud=$('hud'),music=$('music'),manual=$('manual')
 const titles=['The Spillway','Drowned Station','Hanging Forest','The Dead City','The God Machine']
 const brief=[
@@ -71,20 +71,64 @@ function syncVoice(){
 }
 manual.addEventListener('close',syncVoice)
 document.addEventListener('visibilitychange',syncVoice)
-function guide(){manual.showModal();voice.pause()}
+let moved=false
+function showExample(){
+ guideTurn($('example'),moved)
+ $('demo').textContent=moved?'Reset demo':'Move right →'
+ $('exampleNote').textContent=moved?'You moved right. The drone moved left. The traps are hidden now.':'Try moving right. The tile above you is the drone’s next target.'
+}
+$('demo').onclick=()=>{moved=!moved;showExample()}
+function guide(){
+ moved=false;showExample()
+ $('records').textContent='Crossings cleared: '+records.cleared+' / 15 · Chapters completed: '+Math.floor(records.cleared/3)+' / 5 · Best full run: '+(records.best?records.best+' turns':'Finish all 15 to set a record.')
+ manual.showModal();voice.pause()
+ manual.querySelector('.guideBody').scrollTop=0
+}
 function screen(html,actions){
  voice.pause()
  music.volume=.24;document.body.className='';$('world').hidden=true;hud.hidden=true;page.hidden=false
  page.innerHTML=html+'<div class=row></div>'
  let row=page.lastChild
  for(let [i,[name,fn]] of actions.entries()){
- let el=document.createElement('button');el.textContent=name;if(!i)el.className='primary';el.onclick=()=>{audioStart();fn()};row.append(el)
+ let el=document.createElement('button');el.textContent=name;if(!i)el.className='primary';el.onclick=()=>{if(fn!==askReset)audioStart();fn()};row.append(el)
  }
+}
+// Existing saves contain cumulative stats but no per-crossing times.
+const records={cleared:0,best:0}
+try{Object.assign(records,JSON.parse(localStorage.getItem('ghoststepRecords')||'{}'))}catch{}
+function recordProgress(){
+ if(!checkpoint)return
+ records.cleared=Math.max(records.cleared,checkpoint.l)
+ if(checkpoint.l===15)records.best=Math.min(records.best||Infinity,checkpoint.stats.turns)
+ localStorage.setItem('ghoststepRecords',JSON.stringify(records))
+}
+try{recordProgress()}catch{}
+const resetRun=$('resetRun') as HTMLDialogElement
+function freshRun(){
+ checkpoint=undefined;l=0;stats={turns:0,falls:0,hints:0};intro()
+}
+function askReset(){
+ $('saveName').textContent='Crossing '+num(checkpoint.l+1)+' · '+scenes[checkpoint.l]
+ $('saveError').hidden=true
+ resetRun.showModal()
+}
+$('dismissReset').onclick=$('cancelReset').onclick=()=>resetRun.close()
+$('confirmReset').onclick=()=>{
+ try{
+  recordProgress()
+  localStorage.removeItem('offgrid1')
+ }catch{
+  $('saveError').hidden=false
+  return
+ }
+ resetRun.close()
+ audioStart()
+ freshRun()
 }
 function home(){
  phase='menu'
  const saved=checkpoint&&checkpoint.l<15
- let actions=[[saved?'New run':'Start run',()=>{l=0;stats={turns:0,falls:0,hints:0};intro()}]]
+ let actions=[[saved?'New run':'Start run',saved?askReset:freshRun]]
  if(saved)actions.unshift(['Continue · '+num(checkpoint.l+1),()=>{l=checkpoint.l;stats={...checkpoint.stats};intro()}])
  screen('<small class="coordinates">Western Ghats &nbsp; / &nbsp; India &nbsp; / &nbsp; 2074</small><h1><img src="wordmark.svg?v=ghost1" alt="GHOSTSTEP"></h1><p>The agents stole every thought but one.<br>Can you remember the way out?</p>',actions)
  showCheckpoint()
@@ -200,7 +244,7 @@ function action(d){
  if(s.win){
  finish(b,s,s.p);phase='won';fx(190,990,.85)
  checkpoint={l:l+1,stats:{...stats}}
- try{localStorage.offgrid1=JSON.stringify(checkpoint)}catch{}
+ try{localStorage.offgrid1=JSON.stringify(checkpoint);recordProgress()}catch{}
  $('status').textContent='Signal secured'
  note('Crossing complete · '+s.t+' turns · Shortest route '+b.solution.length)
  $('controls').innerHTML='<button class=primary id=next>'+(l===14?'Enter the core':l%3===2?'Next chapter':'Next crossing')+' →</button>'
@@ -215,7 +259,7 @@ function ending(choice=0){
  renderFilm(art,14,duration,true)
 }
 window.addEventListener('keydown',e=>{
- if(manual.open||e.metaKey||e.altKey||e.ctrlKey)return
+ if(manual.open||resetRun.open||e.metaKey||e.altKey||e.ctrlKey)return
  let key=e.key.toLowerCase()
  if(phase==='film'&&key===' '&&!document.activeElement.matches('button:focus-visible')){e.preventDefault();if(!e.repeat)toggleFilm();return}
  if(key==='escape'){guide();return}

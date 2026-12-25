@@ -231,3 +231,18 @@ function finale(event:Outcome,age:number){
 }
 function waveAt(i:number,k:number){return Math.sin(i+k*11)}
 const ironBlue='#42758b'
+
+// Render the guide with the same sprites, without changing a paused board.
+export function guideTurn(target:HTMLCanvasElement,moved:boolean){
+ const saved={ctx,n,level,previous}
+ const example:Board={n:4,s:{p:12,t:0,m:0},traps:[1,10],keys:[6],agents:[{name:'Heron',path:[9,8],offset:0}],period:2}
+ try{
+  ctx=target.getContext('2d')!
+  n=example.n;level=0;previous=example.s
+  ctx.setTransform(2,0,0,2,10,10)
+  ctx.clearRect(-5,-5,202,202)
+  paintGrid(example,moved?step(example,example.s,1) as State:example.s,!moved,0,1)
+ }finally{
+  ;({ctx,n,level,previous}=saved)
+ }
+}

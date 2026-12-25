@@ -3,7 +3,7 @@
 <link rel="icon" href="icons/ghoststep.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/180.png?v=ghost1">
 
-<link rel=stylesheet href=style.css><link rel=stylesheet href=checkpoint.css?v=grid1>
+<link rel=stylesheet href=style.css><link rel=stylesheet href=checkpoint.css?v=save1>
 <body class=landing><div id=sky></div><canvas id="checkpoint" aria-hidden="true"></canvas><div id=shade></div><div id=world></div><div id=rain></div>
 <header><button id=home aria-label="Main menu"><img src="icons/ghoststep.svg" alt="" width="34" height="34"> GHOSTSTEP</button><div><button id=help>FIELD GUIDE</button> <button id=sound>♫ ON</button></div></header>
 <main id=page></main>
@@ -17,32 +17,40 @@
 <div class="guideTop"><small class="coordinates">Field guide</small><button id="close" aria-label="Close field guide" autofocus>×</button></div>
 <div class="guideBody">
 <h2 id="guideTitle">Read the crossing</h2>
-<p>Collect every gold relay and reach the green gate.</p>
+<p>Memorize the traps during the scan. Collect any gold relays, then reach the green gate.</p>
 <div class="guideMap">
-<div class="tiles" aria-hidden="true">
-<i></i><i class="trap"></i><i></i><i class="exit"></i>
-<i></i><i></i><i class="relay"></i><i></i>
-<i class="target"></i><i></i><i class="trap"></i><i></i>
-<i><img src="icons/ghoststep.svg" alt=""></i><i></i><i></i><i></i>
-</div>
+<div><canvas id="example" width="404" height="406" aria-label="Sample crossing"></canvas>
+<button id="demo">Move right →</button></div>
 <div class="tileKey">
-<div><i class="trap"></i><span><strong>Hidden trap</strong>Remember it before it fades.</span></div>
-<div><i class="target"></i><span><strong>Patrol target</strong>A machine lands here next.</span></div>
+<div><i class="trap"></i><span><strong>Hidden trap</strong>Still lethal after it fades.</span></div>
+<div><i class="target"></i><span><strong>Patrol target</strong>A drone lands here next.</span></div>
 <div><i class="relay"></i><span><strong>Relay</strong>Step on it to collect it.</span></div>
-<div><i class="exit"></i><span><strong>Gate</strong>Opens after the last relay.</span></div>
+<div><i class="exit"></i><span><strong>Gate</strong>A lock means relays remain.</span></div>
 </div></div>
+<p id="exampleNote" aria-live="polite"></p>
 <h3>Controls</h3>
-<p>Tap an adjacent tile or use the controls below. Each move or wait advances the patrols one step.</p>
+<p>Tap a neighboring tile or use the arrows. Each move or wait advances every drone one step.</p>
 <div class="keys">
 <span><kbd>WASD</kbd> or <kbd>↑ ← ↓ →</kbd> Move</span><span><kbd>Space</kbd> Wait</span>
 <span><kbd>E</kbd> Pulse once per crossing</span><span><kbd>H</kbd> Hint</span>
 <span><kbd>R</kbd> Retry crossing</span><span><kbd>Esc</kbd> Guide</span>
 </div>
-<details><summary>How patrols move</summary>
-<p>You can enter a tile a machine leaves, but swapping places gets you caught. A target under a machine means it stays put.</p>
-<p>Herons move across the deck. Owls move up and down. Mantises trace a square and pause at opposite corners. Jackals patrol the lower lane. The Warden guards the left column.</p>
-<p>Use Pulse to reveal hidden traps or Hint to see a safe move. Progress saves after each crossing on this device.</p></details>
+<details><summary>Films, patrols and retries</summary>
+<p>Each film previews five safe moves. Pause, skip or replay it before the scan. With reduced motion, use Replay film to watch it.</p>
+<p>Watch the brackets. You can follow a drone into a tile it leaves, but swapping places gets you caught. Brackets under a drone mean it stays put.</p>
+<p>Pulse reveals traps for three seconds. Hint suggests one safe move. A trap or drone hit ends the attempt. Retry restarts this crossing.</p></details>
+<details><summary>Progress and personal bests</summary>
+<p id="records"></p>
+<p>Each cleared crossing saves in this browser. Confirming New run clears your checkpoint and run stats. Your records stay until you clear site data.</p></details>
 </div>
 <form method="dialog"><button class="primary">Got it &nbsp; →</button></form>
 </dialog>
-<audio id=voice preload=auto></audio><audio id=music src=pursuit.mp3 loop preload=none></audio><script src="game.js?v=grid1"></script></body></html>
+<dialog id="resetRun" aria-labelledby="resetTitle" aria-describedby="resetCopy">
+<div class="guideTop"><small class="coordinates">New run</small><button id="dismissReset" aria-label="Close confirmation">×</button></div>
+<h2 id="resetTitle">Start a new run?</h2>
+<div class="saveSlot"><img src="icons/ghoststep.svg" width="40" height="40" alt=""><div><small>Current checkpoint</small><strong id="saveName"></strong></div></div>
+<p id="resetCopy">Starting over at Crossing 01 permanently deletes this checkpoint and your current run stats. Your personal bests and achievements stay saved.</p>
+<p id="saveError" hidden role="alert">Couldn’t update this browser’s save. Your checkpoint is still available.</p>
+<div class="resetActions"><button id="cancelReset" autofocus>Cancel</button><button class="primary" id="confirmReset">Start new run →</button></div>
+</dialog>
+<audio id=voice preload=auto></audio><audio id=music src=pursuit.mp3 loop preload=none></audio><script src="game.js?v=save1"></script></body></html>

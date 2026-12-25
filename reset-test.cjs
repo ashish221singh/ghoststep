@@ -1,0 +1,48 @@
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch()
+ try{
+ for(const width of [1280,390,320]){
+  const page=await browser.newPage({viewport:{width,height:width===320?568:820},reducedMotion:'reduce'})
+  page.setDefaultTimeout(6000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(process.argv[2]||pathToFileURL(process.cwd()+'/index.html').href)
+  await page.evaluate(()=>{localStorage.offgrid1=JSON.stringify({l:4,stats:{turns:38,hints:1,falls:2}})})
+  await page.reload()
+  const read=()=>page.evaluate(()=>[localStorage.offgrid1,localStorage.ghoststepRecords])
+  const initial=await read()
+  const newRun=page.getByRole('button',{name:'New run',exact:true})
+  for(const selector of ['#cancelReset','#dismissReset','Escape']){
+   await newRun.click()
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'cancelReset')
+   assert.match(await page.textContent('#saveName'),/05/)
+   if(selector==='Escape')await page.keyboard.press('Escape')
+   else await page.click(selector)
+   await page.waitForSelector('#resetRun',{state:'hidden'})
+   assert.deepEqual(await read(),initial)
+  }
+  await page.click('#help')
+  await page.click('#demo')
+  assert.match(await page.textContent('#exampleNote'),/moved right/)
+  await page.click('#demo')
+  if(width===390)await page.screenshot({path:'/tmp/checknewguide.png'})
+  await page.click('#close')
+  await newRun.click()
+  if(width===390)await page.screenshot({path:'/tmp/checkreset.png'})
+  await page.click('#confirmReset')
+  await page.waitForSelector('.briefing')
+  assert.match(await page.textContent('main'),/Intake/)
+  assert.deepEqual(await read(),[undefined,initial[1]])
+  await page.reload()
+  await page.waitForSelector('main button')
+  assert.equal(await page.textContent('main button'),'Start run')
+  assert.equal(JSON.parse((await read())[1]).cleared,4)
+  assert.deepEqual(errors,[])
+  console.log(width,'passed')
+  await page.close()
+ }
+ }finally{await browser.close()}
+})()

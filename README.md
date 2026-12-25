@@ -21,3 +21,5 @@ Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](htt
 Each crossing opens with a 10.8-second pixel animation drawn in cinema.ts. Pause or skip it, or replay it from the briefing. Reduced motion opens the briefing directly.
 
 The opening shot changes by stage. The preview uses the current board and its first five solution steps. Crossings 1–12 have spoken transmissions generated with Sound. Crossings 13–15 have captions and music only.
+
+New run requires confirmation when a crossing is saved. Cancel, close or Escape preserves the checkpoint. Confirming clears offgrid1 immediately. The separate ghoststepRecords entry keeps the furthest crossing cleared and fewest turns for a complete run. Both are local to this browser and origin. Use node reset-test.cjs to check the confirmation and interactive guide.
