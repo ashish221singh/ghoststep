@@ -1,7 +1,7 @@
 {
-  "name": "offgrid",
+  "name": "ghoststep",
   "version": "1.0.0",
-  "description": "",
+  "description": "GHOSTSTEP — Remember the Way Out. A turn-based pixel-art memory game.",
   "main": "index.js",
   "scripts": {
     "test": "node qa.cjs",

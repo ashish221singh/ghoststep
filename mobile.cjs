@@ -2,8 +2,8 @@ const {chromium}=require('playwright')
 ;(async()=>{
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
  try{
- const page=await browser.newPage({isMobile:true,deviceScaleFactor:2,hasTouch:true,viewport:{width:390,height:844}})
- await page.addInitScript(()=>localStorage.offgrid1=JSON.stringify({l:4,stats:{turns:0,falls:0,hints:0}}))
+ const page=await browser.newPage({reducedMotion:"reduce",isMobile:true,deviceScaleFactor:2,hasTouch:true,viewport:{width:390,height:844}})
+ await page.addInitScript(()=>{localStorage.ghoststepName="Test";localStorage.offgrid1=JSON.stringify({l:4,stats:{turns:0,falls:0,hints:0}})})
  await page.goto('file://'+process.cwd()+'/index.html')
  for(let i=0;i<2;i++)await page.tap('main button')
  await page.tap('#controls button')

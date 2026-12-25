@@ -7,7 +7,7 @@ const canvas=$('cardArt') as HTMLCanvasElement
 const message=$('shareText') as HTMLTextAreaElement
 const download=$('downloadCard') as HTMLAnchorElement
 const share=$('shareCard') as HTMLButtonElement
-const url='https://ashish221singh.github.io/offgrid/'
+const url='https://ashish221singh.github.io/ghoststep/'
 const chapters=[
  ['The Spillway','Footsteps','They erased my name. My feet still knew','the way across the spillway.'],
  ['Drowned Station','An echo','A voice called out from the flooded tracks.','For the first time, I knew it was mine.'],
@@ -88,7 +88,7 @@ function paint(){
  label(line2,60,1156,39,ink,'Body')
  rect(60,1213,960,2,'#b5ccca')
  label(runner,60,1297,58,ink,'Body',490)
- label('ashish221singh.github.io/offgrid/',562,1290,28,'#365565','Body',460)
+ label('ashish221singh.github.io/ghoststep/',562,1290,28,'#365565','Body',460)
  canvas.setAttribute('aria-label',runner+' cleared '+place+'. '+line1+' '+line2)
  message.value=shareMessage(chapter)
  $('shareStatus').textContent=''

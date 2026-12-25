@@ -1,22 +1,27 @@
-# GHOSTSTEP
+# GHOSTSTEP — Remember the Way Out
 
-[Play GHOSTSTEP in your browser](https://ashish221singh.github.io/offgrid/)
+The agents stole every thought but one. Can you remember the way out?
 
-After building, open index.html directly in a modern browser with the adjacent files in place. The game draws the runner, patrols and scenery in Canvas 2D. Keep voice/ alongside index.html for narration.
+**[Play GHOSTSTEP in your browser](https://ashish221singh.github.io/ghoststep/)**
 
-Move with WASD, arrows or adjacent tiles. Space waits. E reveals hazards once per crossing. H suggests a safe move. R retries. Escape opens the field guide. Progress saves between crossings in browser storage. File URL storage behaviour varies by browser.
+[![GHOSTSTEP title screen with seven drones guarding the city gate](ghoststep.png)](https://ashish221singh.github.io/ghoststep/)
 
-## Development
+## How to play
 
-Use Node 22.23 or newer. Run npm ci, then npm run build to typecheck and bundle the TypeScript game using Vite. The root game.js is a copy of the Vite library output. For automated tests install the matching browser with npx playwright install chromium, then run npm test. The test drives the 15 crossings using keyboard events and shortest routes and visits both endings.
+Memorize the red traps before they fade. Each move advances the patrols by one turn. Watch the red brackets, collect the gold relays and reach the green gate.
 
-The game uses an original electronic loop that ducks under danger warnings, Web Audio effects and short interface cues. The machine behaviour consists of deterministic patrols. Session length depends on retries and time spent planning.
+| Action | Controls |
+| --- | --- |
+| Move | Arrow keys, WASD or tap an adjacent tile |
+| Wait | Space |
+| Reveal traps once | E |
+| Hint | H |
+| Retry | R |
+| Field Guide | Escape |
 
-## Title screen
+## Five chapters, 15 crossings
 
-Seven drones guard the entrance on the title screen. Each tracks and fires at a runner in its own lane. Reduced motion freezes the scene. The gate and animated pixel city are drawn on canvas in skyline.ts.
-
-Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. GHOSTSTEP is independent and does not call any AI services.
+Travel through The Spillway, Drowned Station, Hanging Forest, The Dead City and The God Machine. Each chapter unlocks a personalized memory card. The last crossing leads to two possible endings.
 
 Each crossing opens with a 10.8-second pixel animation drawn in cinema.ts. Pause or skip it, or replay it from the briefing. Reduced motion opens the briefing directly.
 
@@ -25,3 +30,27 @@ The opening shot changes by stage. The preview uses the current board and its fi
 New run requires confirmation when a crossing is saved. Cancel, close or Escape preserves the checkpoint. Confirming clears offgrid1 immediately. The separate ghoststepRecords entry keeps the furthest crossing cleared and fewest turns for a complete run. Both are local to this browser and origin. Use node reset-test.cjs to check the confirmation and interactive guide.
 
 The first run asks for an optional display name (ghoststepName). Each three crossings unlocks a 1080 × 1350 PNG in Memory cards. Changing the name updates every card locally. Players choose where to share. Save PNG and Copy message are available for apps that drop attachments or captions. Run node cards-test.cjs to check downloads and simulated share requests without posting.
+
+## Development
+
+Use Node.js 22.23 or newer. The game uses TypeScript and Canvas 2D. To play locally, open index.html with its assets in place. Browser storage on file URLs varies by browser.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium
+npm test
+node checkpoint-test.cjs
+node reset-test.cjs
+node cards-test.cjs
+```
+
+The build type-checks the game and copies the Vite bundle to game.js. GitHub Pages serves the root of main. Include the rebuilt game.js when changing TypeScript.
+
+## Art and audio
+
+The game uses an original electronic loop that ducks under danger warnings, Web Audio effects and short interface cues. The machine behaviour consists of deterministic patrols. Session length depends on retries and time spent planning.
+
+Seven drones guard the entrance on the title screen. Each tracks and fires at a runner in its own lane. Reduced motion freezes the scene. The gate and animated pixel city are drawn on canvas in skyline.ts.
+
+Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. GHOSTSTEP is independent and does not call any AI services.
