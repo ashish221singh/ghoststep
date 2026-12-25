@@ -3,7 +3,7 @@
 <link rel="icon" href="icons/ghoststep.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/180.png?v=ghost1">
 
-<link rel=stylesheet href=style.css><link rel=stylesheet href=checkpoint.css?v=ghost1>
+<link rel=stylesheet href=style.css><link rel=stylesheet href=checkpoint.css?v=pursuit1>
 <body class=landing><div id=sky></div><canvas id="checkpoint" aria-hidden="true"></canvas><div id=shade></div><div id=world></div><div id=rain></div>
 <header><button id=home aria-label="Main menu"><img src="icons/ghoststep.svg" alt="" width="34" height="34"> GHOSTSTEP</button><div><button id=help>FIELD GUIDE</button> <button id=sound>♫ ON</button></div></header>
 <main id=page></main>
@@ -13,11 +13,36 @@
 <div id=keyline></div><div id=legend></div>
 <div id=console><div id=note aria-live=polite></div><div id=controls role=group aria-label="Crossing controls"></div></div>
 </section>
-<dialog id=manual><small>FIELD GUIDE / 01</small><h2>Read the crossing</h2>
-<p>Memorize the <b>red crosses</b> during the scan. They stay lethal when they disappear. Reach the green gate after touching every gold relay.</p>
-<p>Move one panel with arrows, WASD, the direction buttons or a tap on an adjacent panel. Press Space to wait. Each action advances all machines one beat. Take as long as you need between moves.</p>
-<p>A red target marks each machine’s <b>next landing</b>. You can follow a machine onto a panel it vacates, but you cannot swap places with it. A target under a machine means it may stay there.</p>
-<p>Herons sweep across the deck. Owls move vertically. Mantises pause at opposite corners of a square. Jackals patrol the lower lane and the Warden guards the left column.</p>
-<p>Pulse (E) reveals hazards once per crossing. Hint (H) suggests one safe move. Retry (R) restarts this crossing. Progress saves between crossings on this device.</p>
-<button class=primary id=close>Return ↵</button></dialog>
-<audio id=music src=daybreak.mp3 loop preload=none></audio><script src="game.js?v=dawn1"></script></body></html>
+<dialog id="manual" aria-labelledby="guideTitle">
+<div class="guideTop"><small class="coordinates">Field guide</small><button id="close" aria-label="Close field guide" autofocus>×</button></div>
+<div class="guideBody">
+<h2 id="guideTitle">Read the crossing</h2>
+<p>Collect every gold relay and reach the green gate.</p>
+<div class="guideMap">
+<div class="tiles" aria-hidden="true">
+<i></i><i class="trap"></i><i></i><i class="exit"></i>
+<i></i><i></i><i class="relay"></i><i></i>
+<i class="target"></i><i></i><i class="trap"></i><i></i>
+<i><img src="icons/ghoststep.svg" alt=""></i><i></i><i></i><i></i>
+</div>
+<div class="tileKey">
+<div><i class="trap"></i><span><strong>Hidden trap</strong>Remember it before it fades.</span></div>
+<div><i class="target"></i><span><strong>Patrol target</strong>A machine lands here next.</span></div>
+<div><i class="relay"></i><span><strong>Relay</strong>Step on it to collect it.</span></div>
+<div><i class="exit"></i><span><strong>Gate</strong>Opens after the last relay.</span></div>
+</div></div>
+<h3>Controls</h3>
+<p>Tap an adjacent tile or use the controls below. Each move or wait advances the patrols one step.</p>
+<div class="keys">
+<span><kbd>WASD</kbd> or <kbd>↑ ← ↓ →</kbd> Move</span><span><kbd>Space</kbd> Wait</span>
+<span><kbd>E</kbd> Pulse once per crossing</span><span><kbd>H</kbd> Hint</span>
+<span><kbd>R</kbd> Retry crossing</span><span><kbd>Esc</kbd> Guide</span>
+</div>
+<details><summary>How patrols move</summary>
+<p>You can enter a tile a machine leaves, but swapping places gets you caught. A target under a machine means it stays put.</p>
+<p>Herons move across the deck. Owls move up and down. Mantises trace a square and pause at opposite corners. Jackals patrol the lower lane. The Warden guards the left column.</p>
+<p>Use Pulse to reveal hidden traps or Hint to see a safe move. Progress saves after each crossing on this device.</p></details>
+</div>
+<form method="dialog"><button class="primary">Got it &nbsp; →</button></form>
+</dialog>
+<audio id=music src=pursuit.mp3 loop preload=none></audio><script src="game.js?v=dawn1"></script></body></html>
