@@ -1,0 +1,23 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OFFGRID • The last crossing</title><meta name="theme-color" content="#061319">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icons/offgrid.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/180.png">
+
+<link rel=stylesheet href=style.css>
+<body><div id=sky></div><div id=shade></div><div id=world></div><div id=rain></div>
+<header><button id=home aria-label="Main menu"><img src="icons/offgrid.svg" alt="" width="34" height="34"> OFFGRID</button><div><button id=help>FIELD GUIDE</button> <button id=sound>♫ ON</button></div></header>
+<main id=page></main>
+<section id=hud hidden>
+<div id=playArea aria-hidden=true></div><div id=mission></div>
+<div id=status></div>
+<div id=keyline></div><div id=legend></div>
+<div id=console><div id=note aria-live=polite></div><div id=controls role=group aria-label="Crossing controls"></div></div>
+</section>
+<dialog id=manual><small>FIELD GUIDE / 01</small><h2>Read the crossing</h2>
+<p>Memorize the <b>red crosses</b> during the scan. They stay lethal when they disappear. Reach the green gate after touching every gold relay.</p>
+<p>Move one panel with arrows, WASD, the direction buttons or a tap on an adjacent panel. Press Space to wait. Each action advances all machines one beat. Take as long as you need between moves.</p>
+<p>A red target marks each machine’s <b>next landing</b>. You can follow a machine onto a panel it vacates, but you cannot swap places with it. A target under a machine means it may stay there.</p>
+<p>Herons sweep across the deck. Owls move vertically. Mantises pause at opposite corners of a square. Jackals patrol the lower lane and the Warden guards the left column.</p>
+<p>Pulse (E) reveals hazards once per crossing. Hint (H) suggests one safe move. Retry (R) restarts this crossing. Progress saves between crossings on this device.</p>
+<button class=primary id=close>Return ↵</button></dialog>
+<audio id=drums src=danger.mp3 loop preload=none></audio><audio id=music src=score.mp3 loop preload=none></audio><script src=game.js></script></body></html>
