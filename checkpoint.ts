@@ -3,7 +3,7 @@ const agents = ['Grok','Instinct','Muse','Claude','Gemini','OpenAI','DeepSeek']
 const canvas = document.querySelector<HTMLCanvasElement>('#checkpoint')!
 const ctx = canvas.getContext('2d')!
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const marks:HTMLCanvasElement[]=new Array(agents.length)
+export const marks:HTMLCanvasElement[]=new Array(agents.length)
 agents.forEach((name,i)=>{
  const logo=new Image()
  logo.src='agents/'+name.toLowerCase()+(name==='Instinct'?'.png':'.svg')

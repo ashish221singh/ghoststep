@@ -19,3 +19,5 @@ The game uses an original electronic loop that ducks under danger warnings, Web 
 Seven drones guard the entrance on the title screen. Each tracks and fires at a runner in its own lane. Reduced motion freezes the scene. The gate and animated pixel city are drawn on canvas in skyline.ts.
 
 Grok, Muse, Claude, Gemini, OpenAI and DeepSeek marks come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](agents/LICENSE). The Instinct mark is its [website icon](https://www.humaninstinct.com/apple-touch-icon.png). All trademarks belong to their respective owners. GHOSTSTEP is independent and does not call any AI services.
+
+Each crossing opens with a 10.8-second pixel animation drawn in cinema.ts. Pause or skip it, or replay it from the briefing. Reduced motion opens the briefing directly.

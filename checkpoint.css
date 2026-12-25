@@ -108,3 +108,47 @@ kbd{display:inline-block;padding:3px 6px;background:white;border:1px solid #bdd0
  kbd{font-size:10px;padding:3px}
  #manual p{font-size:13px}
 }
+
+/* Widescreen story and chapter title */
+.cinema{background:#091d28}
+.cinema :is(#rain,#sky,#shade),.briefing #shade,.briefing #checkpoint{display:none}
+#film{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.cinema #page,.briefing #page{isolation:isolate}
+.cinema #film{top:12%;height:76%}
+.cinema #page:before,.briefing #page:before{content:"";position:absolute;inset:0;z-index:-1}
+.cinema #page:before{background:linear-gradient(transparent 58%,#0418248a 71%,#091d28 88%)}
+.cinema #page{justify-content:flex-end;align-items:center;padding:0 4vw 2.6vh}
+.cinema .coordinates{position:absolute;left:4vw;top:15%;background:#102e3dee;color:#fffcf3;padding:10px 14px}
+.cinema .subtitles{text-align:center;font-size:clamp(16px,1.65vw,28px);text-shadow:0 1px 6px #081622;max-width:48ch;line-height:1.35;position:absolute;bottom:16%}
+.cinema progress{position:absolute;width:92%;bottom:11%;height:3px;border:none;background:#34515d;accent-color:#ff672e}
+.cinema progress::-webkit-progress-bar{background:#34515d}
+.cinema progress::-webkit-progress-value{background:#ff672e}
+.cinema .row{width:100%;justify-content:space-between;flex-direction:row-reverse;margin:0}
+.cinema .row button{font:16px Cond;letter-spacing:.1em;padding:8px 15px;text-transform:uppercase}
+.cinema .row .primary{background:#ff672e}
+.cinema .row button:hover{background:#fff;color:#102e3d}
+.briefing #page:before{background:linear-gradient(90deg,#f5faf7 0%,#f5faf7f5 28%,#f5faf7ac 46%,transparent 63%)}
+.briefing #page h2{font-size:clamp(46px,7vw,128px);max-width:48vw;line-height:.94;margin:3vh 0 0;letter-spacing:-.015em}
+.briefing #page p{max-width:min(40vw,480px)}
+.briefing .route span{background:#102e3d28;height:5px}
+.briefing .route .on{background:#ff672e}
+.briefing .row button:not(.primary):before{content:"↻";clip-path:none;background:none;height:auto}
+@media(max-aspect-ratio:1.15){
+ .briefing #page:before{background:linear-gradient(#f5faf79c,transparent 16%,transparent 32%,#f5faf7 53%)}
+ .briefing #page{justify-content:flex-end;padding:0 5vw 5vh}
+ .briefing #page h2{font-size:min(11vw,6.8vh);max-width:95%;margin:1.8vh 0 0}
+ .briefing #page p{max-width:92%;line-height:1.4}
+ .briefing .route{margin:2vh 0}
+ .cinema .subtitles{width:88%}
+ .cinema #home{font-size:15px}
+ .cinema header>div button{font-size:9px;padding:8px}
+}
+@media(max-height:530px){
+ .cinema #film{top:16%;height:68%}
+ .cinema .coordinates{top:17%;font-size:8px}
+ .cinema .subtitles{bottom:18%}
+ .cinema progress{bottom:14%}
+ .cinema .row button{padding:5px 12px}
+ .cinema header{padding:1vh 4vw}
+ .briefing .route{margin:10px 0}
+}

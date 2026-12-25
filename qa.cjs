@@ -9,7 +9,7 @@ await page.goto('file://'+process.cwd()+'/index.html')
 let click=sel=>page.click(sel,{timeout:5000})
 await click('main button')
 for(let i=0;i<15;i++){
-if(i%3===0)await click('main button')
+await click('.cinema main .primary');await click('.briefing main .primary')
 if(!i){
 await page.waitForTimeout(800)
 await page.screenshot({path:'/tmp/off.png'})

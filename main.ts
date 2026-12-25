@@ -1,3 +1,4 @@
+import {caption,duration,renderFilm} from './cinema'
 import {checkpoint as paintCheckpoint,showCheckpoint} from './checkpoint.ts'
 import {board,step,solve,moves,patrol} from './logic.ts'
 import {setup,draw,pick,ready} from './scene.ts'
@@ -23,7 +24,7 @@ const brief=[
 const scenes=['Intake','High water','Floodgate','Platform nine','Last departure','Signal box','Canopy','Twin beacons','Skybridge','Street level','Glass towers','The lift','Outer ring','The aperture','Last transmission']
 let l=0,b,s,phase='menu',remaining=0,pulse=0,used=false,stats={turns:0,falls:0,hints:0},muted=false,ac,gain,prev=0,checkpoint
 try{checkpoint=JSON.parse(localStorage.offgrid1)}catch{}
-const num=x=>String(x).padStart(2,'0'),chapter=()=>Math.floor(l/3),female=()=>l%2===1
+const num=x=>String(x).padStart(2,'0'),chapter=()=>Math.floor(l/3)
 function enableAudio(){
  if(!ac){
  ac=new AudioContext();gain=ac.createGain();gain.connect(ac.destination)
@@ -85,14 +86,43 @@ function home(){
  showCheckpoint()
 }
 $('home').onclick=home
-function intro(){
- phase='intro';let c=chapter();bg(c)
- screen('<small>Chapter '+num(c+1)+' / 05 &nbsp; • &nbsp; '+scenes[l]+'</small><h2>'+titles[c]+'</h2><div class=route>'+titles.map((_,i)=>'<span class="'+(i<=c?'on':'')+'"></span>').join('')+'</div><p>'+brief[l]+'</p>',[['Scan crossing  →',start]])
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let elapsed=0,paused=false,filmFrame=-1
+function filmScreen(movie:boolean){
+ const c=chapter()
+ phase=movie?'film':'intro'
+ elapsed=0;paused=false;filmFrame=-1
+ const label='Chapter '+num(c+1)+' / 05 &nbsp; · &nbsp; '+scenes[l]
+ const action=movie?[['Skip film →',()=>filmScreen(false)],['Pause',toggleFilm]]:[['Scan crossing',start],['Replay film',()=>filmScreen(true)]]
+ const heading='<small class="coordinates">'+label+'</small>'
+ const content=movie?heading+'<div class="subtitles" aria-live="polite"></div><progress max="'+duration+'" value="0"></progress>':
+ heading+'<h2>'+titles[c]+'</h2><div class=route>'+titles.map((_,i)=>'<span class="'+(i<=c?'on':'')+'"></span>').join('')+'</div><p>'+brief[l]+'</p>'
+ screen('<canvas id="film" aria-hidden="true"></canvas>'+content,action)
+ document.body.className=movie?'cinema':'landing briefing'
+ if(movie)playFilm(0)
+ else renderFilm($('film'),l,duration,true)
 }
+function toggleFilm(){
+ paused=!paused
+ page.querySelector('.row button:last-child').textContent=paused?'Resume':'Pause'
+}
+function playFilm(dt){
+ if(manual.open||document.hidden||paused)return
+ elapsed+=dt/1000
+ if(elapsed>=duration){filmScreen(false);return}
+ const frame=Math.floor(elapsed*24)
+ if(frame===filmFrame)return
+ filmFrame=frame
+ renderFilm($('film'),l,elapsed,false)
+ const subtitle=page.querySelector('.subtitles'),line=caption(l,elapsed)
+ if(subtitle.textContent!==line)subtitle.textContent=line
+ page.querySelector('progress').value=elapsed
+}
+function intro(){filmScreen(!reducedMotion.matches)}
 function start(){
  b=board(l);s=b.s;phase='scan';pulse=0;used=false;remaining=7000+chapter()*850
  bg(chapter())
- page.hidden=true;hud.hidden=false;$('world').hidden=false;document.body.className='play';setup(b,l,female())
+ page.hidden=true;hud.hidden=false;$('world').hidden=false;document.body.className='play';setup(b,l,false)
  $('mission').innerHTML='<small>'+num(chapter()+1)+' / 05 &nbsp; '+titles[chapter()]+' &nbsp; · &nbsp; '+(1+l%3)+'/3</small><h3>'+scenes[l]+'</h3><p>'+brief[l]+'</p>'
  $('keyline').innerHTML='<span class=bad>✕ Live panel</span><span class=bad>⌖ Next patrol</span><span style="color:#ffbf55">◆ Relay</span><b>⊓ Exit</b>'
  $('legend').innerHTML='<span class=bad>✕ &nbsp; Live panel<br>⌖ &nbsp; Next patrol</span><br><span style="color:#ffbf55">◆ &nbsp; Relay</span><br><b>⊓ &nbsp; Exit gate</b><br>↑ ↓ ← → &nbsp; Move'
@@ -148,7 +178,7 @@ function action(d){
  $('status').textContent='Signal secured'
  note('Crossing complete · '+s.t+' turns · Shortest route '+b.solution.length)
  $('controls').innerHTML='<button class=primary id=next>'+(l===14?'Enter the core':l%3===2?'Next chapter':'Next crossing')+' →</button>'
- $('next').onclick=()=>{l++;if(l===15)ending();else if(l%3===0)intro();else start()}
+ $('next').onclick=()=>{l++;if(l===15)ending();else intro()}
  }}
 function ending(choice=0){
  phase='end'
@@ -158,6 +188,7 @@ function ending(choice=0){
 window.addEventListener('keydown',e=>{
  if(manual.open||e.metaKey||e.altKey||e.ctrlKey)return
  let key=e.key.toLowerCase()
+ if(phase==='film'&&key===' '&&!document.activeElement.matches('button:focus-visible')){e.preventDefault();if(!e.repeat)toggleFilm();return}
  if(key==='escape'){manual.showModal();return}
  if(e.repeat)return
  if(key===' '&&document.activeElement?.matches('button:focus-visible'))return
@@ -177,6 +208,7 @@ let beat=0
 function frame(t){
  if(phase==='menu'&&!document.hidden)paintCheckpoint(t)
  let dt=Math.min(100,t-prev);prev=t
+ if(phase==='film')playFilm(dt)
  if(!hud.hidden&&!manual.open&&!document.hidden){
 
  if(phase==='scan'){
@@ -193,5 +225,8 @@ function frame(t){
  }
  requestAnimationFrame(frame)
 }
-window.addEventListener('resize',()=>bg(phase==='menu'?0:chapter()))
+window.addEventListener('resize',()=>{
+ if(phase==='intro'||phase==='film')renderFilm($('film'),l,phase==='intro'?duration:elapsed,phase==='intro')
+ else bg(phase==='menu'?0:chapter())
+})
 ready.then(()=>{home();requestAnimationFrame(frame)}).catch(e=>{page.textContent=String(e)})
